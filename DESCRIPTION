@@ -1,6 +1,6 @@
 Package: Spower
 Title: Power Analyses using Monte Carlo Simulations
-Version: 0.7
+Version: 0.7.1
 Authors@R: 
    person("Phil", family="Chalmers", email =
                      "rphilip.chalmers@gmail.com", role = c("aut", "cre"), 
@@ -38,7 +38,7 @@ URL: https://philchalmers.github.io/Spower/,
 BugReports: https://github.com/philchalmers/Spower/issues?state=open
 Config/roxygen2/version: 8.1.1
 NeedsCompilation: no
-Packaged: 2026-10-15 20:05:32 UTC; phil
+Packaged: 2026-10-20 14:40:25 UTC; phil
 Author: Phil Chalmers [aut, cre] (ORCID:
     <https://orcid.org/0000-0001-5332-2810>)
-Date/Publication: 2026-10-16 04:00:02 UTC
+Date/Publication: 2026-10-21 18:50:09 UTC
