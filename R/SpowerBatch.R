@@ -67,7 +67,7 @@
 #'    ret
 #' }
 #'
-#' # rapper returns p-value and effect size of interest
+#' # wrapper returns p-value and effect size of interest
 #' Ice_T(n=90, d=.5)
 #'
 #' # run batch mode to get 4 mean difference combinations, selecting out only
@@ -109,7 +109,7 @@
 SpowerBatch <- function(..., interval = NULL, power = NA,
 						sig.level=.05, beta_alpha = NULL, sig.direction = 'below',
 						replications=10000, integer, fully.crossed = TRUE,
-						parallel = FALSE, cl = NULL,
+						parallel = FALSE, cl = NULL, packages = NULL,
 						ncores = parallelly::availableCores(omit = 1L),
 						predCI = 0.95, predCI.tol = .01, verbose = interactive(),
 						check.interval=FALSE, maxiter=150, wait.time = NULL,
@@ -131,8 +131,10 @@ SpowerBatch <- function(..., interval = NULL, power = NA,
 	expr <- dots[[1]]
 	expr <- match.call(eval(expr[[1]], envir = parent.frame(1)), expr)
 	pick <- if(length(dots) > 1) names(dots[-1]) else NULL
+	# evaluate the varying inputs in the caller's frame (not only the global env)
+	dots[-1] <- lapply(dots[-1], eval, envir = parent.frame(1))
 	if(all(is.na(power))){
-		conditions <- do.call(SimDesign::createDesign, c(dots[-1], sig.level=sig.level, power=power,
+		conditions <- do.call(SimDesign::createDesign, c(dots[-1], sig.level=list(sig.level), power=list(power),
 														 fully.crossed=fully.crossed))
 	} else {
 		if(is.null(interval))
@@ -169,7 +171,7 @@ SpowerBatch <- function(..., interval = NULL, power = NA,
 		out[[i]] <- do.call(Spower, c(tmpexpr,
 									  list(power=power[i], sig.level=sig.level[i], beta_alpha=beta_alpha,
 									  	 interval=interval, integer=integer, replications=replications,
-									  	 parallel=parallel, cl=cl, predCI=predCI, predCI.tol=predCI.tol,
+									  	 parallel=parallel, cl=cl, packages=packages, predCI=predCI, predCI.tol=predCI.tol,
 									  	 verbose=verbose, check.interval=check.interval, sig.direction=sig.direction,
 									  	 maxiter=maxiter, wait.time=wait.time, select=select, control=control)))
 	}

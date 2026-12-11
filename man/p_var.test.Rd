@@ -11,7 +11,7 @@ p_var.test(
   n.ratios = rep(1, length(vars)),
   sigma2 = 1,
   alternative = "two.sided",
-  test = "Levene",
+  test = NULL,
   correct = TRUE,
   gen_fun = gen_var.test,
   return_analysis = FALSE,
@@ -21,7 +21,8 @@ p_var.test(
 gen_var.test(n, vars, n.ratios = rep(1, length(vars)), ...)
 }
 \arguments{
-\item{n}{sample size per group, assumed equal across groups}
+\item{n}{sample size per group. Unequal group sizes may be specified
+via \code{n.ratios}}
 
 \item{vars}{a vector of variances to use for each group; length of 1 for
 one-sample tests}
@@ -32,16 +33,21 @@ Default of 1 sets the groups to be the same size (n * n.ratio)}
 \item{sigma2}{population variance to test against in one-sample test}
 
 \item{alternative}{character vector passed to \code{alternative} analysis function
-(most commonly, \code{'two.sided', 'greater', 'less'})}
+(most commonly, \code{'two.sided', 'greater', 'less'}). One-sided
+tests are only available for the two-sample \code{test = 'F'}}
 
 \item{test}{type of test to use in multi-sample applications.
-Can be either \code{'Levene'} (default), \code{'Bartlett'}, or \code{'Fligner'}}
+Can be \code{'F'} (two-sample only, via \code{\link{var.test}}),
+\code{'Levene'}, \code{'Bartlett'}, or \code{'Fligner'}. Default
+(\code{NULL}) uses \code{'F'} for two-sample tests and \code{'Levene'}
+for three or more groups}
 
 \item{correct}{logical; use correction when \code{test = 'Bartlett'}?}
 
-\item{gen_fun}{function used to generate the required discrete data.
-Object returned must be a \code{matrix} with k rows and k columns
-of counts. Default uses \code{\link{gen_var.test}}.
+\item{gen_fun}{function used to generate the required data.
+Object returned must be a \code{data.frame} with the column \code{"DV"}
+and, for multi-sample tests, the column \code{"group"}.
+Default uses \code{\link{gen_var.test}}.
 User defined version of this function must include the argument \code{...}}
 
 \item{return_analysis}{logical; return the analysis object for further
@@ -54,10 +60,11 @@ unless a customized \code{gen_fun} is defined}
 a single p-value
 }
 \description{
-Generates one or or more sets of continuous data group-level data
-to perform a variance test, and return a p-value. When two-samples
-are investigated the \code{\link{var.test}} function will be used,
-otherwise functions from the \code{EnvStats} package will be used.
+Generates one or more sets of continuous data group-level data
+to perform a variance test, and return a p-value. One-sample tests use
+\code{\link[EnvStats]{varTest}}. Multi-sample tests use
+\code{\link{var.test}} (F-test), \code{\link[EnvStats]{varGroupTest}}
+(Levene or Bartlett), or \code{\link{fligner.test}}, depending on \code{test}.
 }
 \examples{
 
@@ -66,6 +73,10 @@ p_var.test(100, vars=10, sigma2=9)
 
 # return analysis object
 p_var.test(100, vars=10, sigma2=9, return_analysis = TRUE)
+
+# two sample (F-test by default)
+p_var.test(100, vars=c(10, 12))
+p_var.test(100, vars=c(10, 12), test = 'Levene')
 
 # three sample
 p_var.test(100, vars=c(10, 9, 11))

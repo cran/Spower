@@ -5,7 +5,7 @@
 #' Uses the function \code{\link{oneway.test}} to perform the analyses.
 #' The data and associated
 #' test assume that the conditional observations are normally distributed and have
-#' have equal variance by default, however these may be modified.
+#' equal variance by default, however these may be modified.
 #'
 #' @param n sample size per group
 #' @param k number of groups
@@ -15,9 +15,10 @@
 #' @param var.equal logical; use the pooled SE estimate instead of the Welch
 #'   correction for unequal variances?
 #' @param means (optional) vector of means. When specified the input \code{f} is ignored
-#' @param sds (optional) vector of SDs. When specified the input \code{f} is ignored
+#' @param sds (optional) vector of SDs used when \code{means} is specified.
+#'   Defaults to a vector of 1's
 #' @param gen_fun function used to generate the required data.
-#'   Object returned must be a \code{matrix} with k rows and k columns of numeric data.
+#'   Object returned must be a \code{data.frame} with the columns \code{"DV"} and \code{"group"}.
 #'   Default uses \code{\link{gen_anova.test}}.
 #'   User defined version of this function must include the argument \code{...}
 #' @param return_analysis logical; return the analysis object for further
@@ -62,13 +63,14 @@ gen_anova.test <- function(n, k, f, n.ratios = rep(1, k),
 						   means=NULL, sds=NULL, ...){
 	stopifnot(length(n) == 1)
 	stopifnot(length(n.ratios) == k)
+	if(is.null(sds)) sds <- rep(1, k)
 	group <- rep(factor(1:k), times = n*n.ratios)
 	n.each <- n*n.ratios
 	stopifnot(all.equal(n.each, as.integer(n.each)))
 	if(!is.null(means)){
-		dv <- sapply(1:k, \(i)
+		dv <- lapply(1:k, \(i)
 					 rnorm(n*n.ratios[i], mean=means[i], sd=sds[i]))
-		df <- data.frame(group=group, DV = as.numeric(dv))
+		df <- data.frame(group=group, DV = unlist(dv))
 	} else {
 		# use f
 		f2 <- f^2

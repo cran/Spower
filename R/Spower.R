@@ -61,7 +61,7 @@
 #'   This corresponds to the \code{alpha} value used to flag samples
 #'   as 'significant' when evaluating the null hypothesis
 #'   (via p-values; \eqn{P(D|H_0)}),
-#'   where any returned p-value less that \code{sig.level} indicates
+#'   where any returned p-value less than \code{sig.level} indicates
 #'   significance. However, if \code{sig.direction = 'above'} then only values
 #'   above \code{sig.level} are flagged as significant, which is useful
 #'   in Bayesian posterior probability contexts that focus on the alternative
@@ -101,7 +101,7 @@
 #'   Default is 150, though set to 50 for \code{\link{SpowerCurve}}
 #'
 #' @param select a character vector indicating which elements to
-#'   extract from the provided stimulation experiment function. By default,
+#'   extract from the provided simulation experiment function. By default,
 #'   all elements from the provided function will be used, however if the
 #'   provided function contains information not relevant to the power
 #'   computations (e.g., parameter estimates, standard errors, etc) then these
@@ -269,8 +269,10 @@
 #' out   # as though it were stored from Spower()
 #'
 #' # Same as above, but executed with multiple cores (not run)
+#' \dontrun{
 #' p_t.test(n = 50, d = .5) |>
 #'    Spower(replications=30000, parallel=TRUE, ncores=2)
+#' }
 #'
 #' # Solve N to get .80 power (a priori power analysis)
 #' p_t.test(n = interval(2,500), d = .5) |> Spower(power=.8) -> out
@@ -297,8 +299,10 @@
 #' # time they are willing to wait (e.g., 5 minutes) then wait.time can be used.
 #' # Below estimates root after searching for 1 minute, and run in parallel
 #' # with 2 cores (not run)
+#' \dontrun{
 #' p_t.test(n = interval(2,500), d = .5) |>
 #'   Spower(power=.8, wait.time='1', parallel=TRUE, ncores=2)
+#' }
 #'
 #' # Similar to above for precision improvements, however letting
 #' #  the root solver continue searching from an early search history.
@@ -478,19 +482,24 @@ Spower <- function(..., power = NA, sig.level=.05, interval,
 	start_time <- proc.time()[3L]
 	stopifnot(sig.direction %in% c('below', 'above'))
 	if(missing(beta_alpha)) beta_alpha <- NULL
+	if(!is.null(beta_alpha) && sig.direction == 'above')
+		stop('Compromise analyses (beta_alpha) not supported with sig.direction = \'above\'',
+			 call.=FALSE)
 	if(!is.null(cl)) parallel <- TRUE
 	control$useAnalyseHandler <- FALSE
 	nparent <- control$nparent
 	control$nparent <- NULL
+	# SpowerCurve()/SpowerBatch() set nparent and print the cluster size themselves
+	internal_call <- !is.null(nparent)
 	if(is.null(nparent)) nparent <- 1
 	pf <- parent.frame(nparent)
 	export_funs <- ls(envir = pf)
 	if(parallel){
-		print_cores <- verbose
+		print_cores <- verbose && !internal_call
 		if(is.null(cl)){
 			cl <- mirai::make_cluster(ncores)
 			on.exit(mirai::stop_cluster(cl), add = TRUE)
-		} else print_cores <- FALSE
+		}
 		parallel::clusterExport(cl=cl, export_funs, envir = pf)
 		if(print_cores)
 			message(sprintf("\nNumber of cores used in cluster: %i", length(cl)))
@@ -512,7 +521,7 @@ Spower <- function(..., power = NA, sig.level=.05, interval,
 	if(!is.null(expr[-1])){
 		pick <- names(which(sapply(expr[-1], \(x){
 			if(is.call(x)){
-				ret <- eval(x, parent.frame())
+				ret <- eval(x, pf)
 				if(inherits(ret, 'Spower_interval')){
 					integer <<- attr(ret, 'integer')
 					check.interval <<- attr(ret, 'check.interval') || check.interval
@@ -537,7 +546,8 @@ Spower <- function(..., power = NA, sig.level=.05, interval,
 	lst_expr <- as.list(expr)[-1]
 	if(length(lst_expr) && any(sapply(lst_expr, is.call))){
 		tmp <- lst_expr
-		tmp[sapply(lst_expr, is.call)] <- sapply(tmp[sapply(lst_expr, is.call)], eval)
+		is_call <- sapply(lst_expr, is.call)
+		tmp[is_call] <- lapply(tmp[is_call], eval, envir = pf)
 		pick <- sapply(tmp, \(x) (is.atomic(x) || is.list(x)) && length(x) == 1)
 		lst_expr[pick] <- tmp[pick]
 		pick <- sapply(tmp, \(x) methods::is(x, 'formula'))
@@ -569,11 +579,13 @@ Spower <- function(..., power = NA, sig.level=.05, interval,
 				seed <- SimDesign::genSeeds(conditions)
 			}
 		}
-		tmp <- SimDesign::runSimulation(conditions, replications=replications,
+		# runSimulation() reports the cluster size itself; muffle it as Spower
+		# (or SpowerCurve/SpowerBatch) has already printed it once
+		tmp <- muffle_cores_message(SimDesign::runSimulation(conditions, replications=replications,
 					  analyse=sim_function_aug, summarise=summarise,
 					  fixed_objects=fixed_objects, save=FALSE, resume=FALSE,
 					  cl=cl, parallel=parallel, ncores=ncores, seed=seed,
-					  verbose=verbose, packages=packages, control=control)
+					  verbose=verbose, packages=packages, control=control))
 		attr(tmp, 'extra_info')$SEED_history <- seed
 		if(!is.null(lastSpower))
 			attr(tmp, 'extra_info')$SEED_history <-
@@ -584,11 +596,12 @@ Spower <- function(..., power = NA, sig.level=.05, interval,
 		conditions[pwrnms] <- NA
 		if(!is.null(lastSpower)){
 			attr(tmp, 'extra_info')$stored_results <-
-				rbind(attr(tmp, 'extra_info')$stored_results,
+				combine_stored_results(attr(tmp, 'extra_info')$stored_results,
 					  attr(lastSpower, 'extra_info')$stored_results)
 			replications <- tmp$REPLICATIONS + lastSpower$REPLICATIONS
 			tmp$REPLICATIONS <- replications
-			tmp[pwrnms] <- SimDesign::reSummarise(summarise, results=tmp)[pwrnms]
+			tmp[pwrnms] <- as.list(resummarise_Spower(tmp, summarise=summarise,
+								Design=conditions, fixed_objects=fixed_objects)[pwrnms])
 		}
 		CI.lst <- lapply(pwrnms, \(pwrnm){
 			CI <- tmp[[pwrnm]] + qnorm(c(alpha/2, predCI+alpha/2)) *
@@ -617,16 +630,25 @@ Spower <- function(..., power = NA, sig.level=.05, interval,
 	}
 	if(!is.null(beta_alpha)){
 		out <- uniroot(compromise_root, c(.0001, .9999), beta_alpha=beta_alpha,
-				sim=ret, Design=conditions, Summarise=Internal_Summarise4Compromise)
+				sim=ret, Design=conditions, Summarise=Internal_Summarise4Compromise,
+				fixed_objects=fixed_objects)
 		ret$sig.level <- out$root
 		ret$power <- 1 - beta_alpha * out$root
+		# update stored power CI to reflect the compromise solution
+		alpha <- 1 - predCI
+		CI <- ret$power + qnorm(c(alpha/2, predCI+alpha/2)) *
+			sqrt((ret$power * (1-ret$power))/ret$REPLICATIONS)
+		CI <- matrix(clip_CI(CI), nrow=1L,
+					 dimnames=list('power', paste0('CI_', c(alpha/2, predCI+alpha/2)*100)))
+		attr(ret, 'extra_info')$power.CI <- CI
 		conditions$sig.level <- as.numeric(NA)
 		conditions$beta_alpha <- beta_alpha
 	}
 	elapsed_time <- proc.time()[3L] - start_time
 	attr(ret, 'Spower_extra') <- list(predCI=predCI, conditions=conditions,
 							   beta_alpha=beta_alpha, expected=FALSE,
-							   elapsed_time=elapsed_time)
+							   elapsed_time=elapsed_time,
+							   sig.direction=sig.direction, select=select)
 	class(ret) <- c('Spower', class(ret))
 	.SpowerEnv$lastSim <- ret
 	if(verbose){
@@ -647,7 +669,7 @@ sim_function_aug <- function(condition, dat, fixed_objects){
 
 #' @rdname Spower
 #' @param x object of class \code{'Spower'}. If \code{\link{SpowerBatch}} were used
-#'   the this will be a \code{list}
+#'   then this will be a \code{list}
 #' @export
 print.Spower <- function(x, ...){
 	cli::cli_h1("Spower Results")
@@ -716,3 +738,9 @@ as.data.frame.Spower <- function(x, ...){
 	x <- data.frame(x, CI)
 	x
 }
+
+muffle_cores_message <- function(expr)
+	withCallingHandlers(expr, message = function(m){
+		if(grepl('Number of cores used in cluster', conditionMessage(m), fixed = TRUE))
+			invokeRestart("muffleMessage")
+	})

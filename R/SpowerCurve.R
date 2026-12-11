@@ -43,10 +43,10 @@
 #' gg + geom_text(aes(label=power), size=5, colour='red', nudge_y=.05) +
 #'   ylab(expression(1-beta)) + theme_grey()
 #'
-#' # Increase precision by using 10000 replications. Parallel computations
-#' #   generally recommended in this case to save time
+#' # Increase precision by using 5000 replications (default is 2500). Parallel
+#' #   computations generally recommended in this case to save time
 #' p_t.test(d=0.2) |> SpowerCurve(n=c(30, 90, 270, 550),
-#'                                replications=10000, parallel=TRUE)
+#'                                replications=5000, parallel=TRUE, ncores=2)
 #'
 #' # estimate sample sizes given varying power
 #' p_t.test(n=NA, d=0.2) |>
@@ -62,6 +62,12 @@
 #' # estimate d varying power
 #' p_t.test(n=50, d=NA) |>
 #'   SpowerCurve(power=c(.2, .4, .6, .8), interval=c(.01, 1))
+#'
+#' # estimate n at constant power while varying three inputs:
+#' #   d (x-axis), alternative (colour), and allocation ratio n2_n1 (facets)
+#' p_t.test(n=NA) |>
+#'   SpowerCurve(d=c(.3, .5, .8), alternative=c('two.sided', 'greater'),
+#'               n2_n1=c(1, 2), power=.80, interval=c(10, 500))
 #'
 #'
 #' #####
@@ -96,11 +102,20 @@
 #' # plot the results, but avoid further computations
 #' SpowerCurve(batch=nbatch)
 #'
+#'
+#' ##################
+#' # estimate n at constant power while varying three inputs:
+#'
+#' # d (x-axis), alternative (colour), and allocation ratio n2_n1 (facets)
+#' p_t.test(n=NA) |>
+#'  	SpowerCurve(d=c(.3, .5, .8), alternative=c('two.sided', 'greater'),
+#'  				n2_n1=c(1, 2), power=.80, interval=c(10, 500))
+#'
 #' }
 #'
 SpowerCurve <- function(..., interval = NULL, power = NA,
 					   sig.level=.05, sig.direction = 'below', replications=2500, integer,
-					   plotCI=TRUE, plotly=TRUE, parallel = FALSE, cl = NULL,
+					   plotCI=TRUE, plotly=TRUE, parallel = FALSE, cl = NULL, packages = NULL,
 					   ncores = parallelly::availableCores(omit = 1L),
 					   predCI = 0.95, predCI.tol = .01, verbose = interactive(),
 					   check.interval=FALSE, maxiter=50, wait.time = NULL,
@@ -116,17 +131,15 @@ SpowerCurve <- function(..., interval = NULL, power = NA,
 	}
 	if(is.null(batch)){
 		dots <- match.call(expand.dots = FALSE)$...
-		if(is.na(sig.level))
+		if(any(is.na(sig.level)))
 			stop('solving for sig.level not yet supported', call.=FALSE)
-		if(all(is.na(sig.level))){
-			interval <- c(0,1)
-			integer <- FALSE
-		}
 		expr <- dots[[1]]
 		expr <- match.call(eval(expr[[1]], envir = parent.frame(1)), expr)
 		pick <- if(length(dots) > 1) names(dots[-1]) else NULL
+		# evaluate the varying inputs in the caller's frame (not only the global env)
+		dots[-1] <- lapply(dots[-1], eval, envir = parent.frame(1))
 		if(all(is.na(power))){
-			conditions <- do.call(SimDesign::createDesign, c(dots[-1], sig.level=sig.level, power=power))
+			conditions <- do.call(SimDesign::createDesign, c(dots[-1], sig.level=list(sig.level), power=list(power)))
 		} else {
 			if(is.null(interval))
 				stop('search interval must be included', call.=FALSE)
@@ -143,6 +156,10 @@ SpowerCurve <- function(..., interval = NULL, power = NA,
 				 call.=FALSE)
 		power <- conditions$power
 		sig.level <- conditions$sig.level
+		if(!is.na(power[1]) && length(unique(power)) == 1L &&
+		   length(unique(sig.level)) > 1L)
+			stop('varying sig.level with constant power not yet supported',
+				 call.=FALSE)
 		if(!is.na(power[1])){
 			if(missing(integer)){
 				integer <- !(has.decimals(interval) || diff(interval) < 5)
@@ -160,7 +177,7 @@ SpowerCurve <- function(..., interval = NULL, power = NA,
 			out[[i]] <- do.call(Spower, c(tmpexpr,
 										  list(power=power[i], sig.level=sig.level[i], beta_alpha=NULL,
 										  interval=interval, integer=integer, replications=replications,
-										  parallel=parallel, cl=cl, predCI=predCI, predCI.tol=predCI.tol,
+										  parallel=parallel, cl=cl, packages=packages, predCI=predCI, predCI.tol=predCI.tol,
 										  verbose=verbose, check.interval=check.interval, sig.direction=sig.direction,
 										  maxiter=maxiter, wait.time=wait.time, select=select, control=control)))
 		}
@@ -174,21 +191,25 @@ SpowerCurve <- function(..., interval = NULL, power = NA,
 	if(is.na(conditions$power[1])){
 		CI <- unname(t(sapply(out, \(x) summary(x)$power.CI)))
 		df <- data.frame(do.call(rbind, out), CI.low=CI[,1], CI.high=CI[,2])
-		if(length(cnms) > 3){  # more than one varying
-			df[[cnms[2]]] <- factor(df[[cnms[2]]])
-			gg <- ggplot(df, aes(.data[[cnms[1]]], power,
-								 color=.data[[cnms[2]]],
-								 fill=.data[[cnms[2]]]))
+		# varying inputs, including sig.level when more than one value is used
+		vnms <- setdiff(cnms, c('sig.level', 'power'))
+		if(length(unique(conditions$sig.level)) > 1L)
+			vnms <- c(vnms, 'sig.level')
+		if(length(vnms) > 1L){  # more than one varying
+			df[[vnms[2]]] <- factor(df[[vnms[2]]])
+			gg <- ggplot(df, aes(.data[[vnms[1]]], power,
+								 color=.data[[vnms[2]]],
+								 fill=.data[[vnms[2]]]))
 			if(plotCI){
 				gg <- gg + geom_ribbon(aes(ymin=CI.low, ymax=CI.high),
 									   alpha=.2, linetype='dashed')
 			}
 			gg <- gg + geom_line() + geom_point() +
 				ggtitle(main) +	theme_bw()
-			if(length(cnms) > 4)  # more than two varying
-				gg <- gg + facet_wrap( ~ .data[[cnms[3]]])
+			if(length(vnms) > 2L)  # more than two varying
+				gg <- gg + facet_wrap( ~ .data[[vnms[3]]])
 		} else {   # one varying
-			gg <- ggplot(df, aes(.data[[cnms[1]]], power))
+			gg <- ggplot(df, aes(.data[[vnms[1]]], power))
 			if(plotCI){
 				gg <- gg + geom_ribbon(aes(ymin=CI.low, ymax=CI.high), alpha=.2) +
 					geom_line(aes(y=CI.low), linetype='dashed') +
@@ -201,13 +222,30 @@ SpowerCurve <- function(..., interval = NULL, power = NA,
 		CI <- unname(t(sapply(out, \(x) summary(x)$predCIs_root)))
 		df <- cbind(do.call(rbind, out), CI.low=CI[,1], CI.high=CI[,2])
 		pick <- cnms[is.na(conditions[1,])]
-		pick2 <- cnms[min(which(pick != cnms))]
 		main <- sprintf("Constant Power (%.3f)", power[1])
-		if(var(conditions$sig.level) > 0){
-
-
-		} else {
-			gg <- ggplot(df, aes(.data[[pick2]], .data[[pick]]))
+		if(var(conditions$sig.level) > 0)
+			stop('varying sig.level with constant power not yet supported',
+				 call.=FALSE)
+		# inputs that actually vary (fixed inputs from the expression are dropped)
+		vnms <- setdiff(cnms, c(pick, 'sig.level', 'power'))
+		vnms <- vnms[sapply(vnms, \(nm) length(unique(conditions[[nm]])) > 1L)]
+		if(!length(vnms))
+			vnms <- cnms[min(which(pick != cnms))]
+		if(length(vnms) > 1L){  # more than one varying
+			df[[vnms[2]]] <- factor(df[[vnms[2]]])
+			gg <- ggplot(df, aes(.data[[vnms[1]]], .data[[pick]],
+								 color=.data[[vnms[2]]],
+								 fill=.data[[vnms[2]]]))
+			if(plotCI){
+				gg <- gg + geom_ribbon(aes(ymin=CI.low, ymax=CI.high),
+									   alpha=.2, linetype='dashed')
+			}
+			gg <- gg + geom_line() + geom_point() +
+				ggtitle(main) +	theme_bw()
+			if(length(vnms) > 2L)  # more than two varying
+				gg <- gg + facet_wrap( ~ .data[[vnms[3]]])
+		} else {   # one varying
+			gg <- ggplot(df, aes(.data[[vnms[1]]], .data[[pick]]))
 			if(plotCI){
 				gg <- gg + geom_ribbon(aes(ymin=CI.low, ymax=CI.high), alpha=.2) +
 					geom_line(aes(y=CI.low), linetype='dashed') +

@@ -71,7 +71,7 @@ if(eval) store$ex.28.3.1 <- getLastSpower()
 print(store$ex.28.3.1)
 
 ## -----------------------------------------------------------------------------
-Cp[c(4,3,1),c(4,3,1)]
+Cp[c(4,1,3),c(4,1,3)]
 
 ## ----eval=eval----------------------------------------------------------------
 # # H0: rho.ab <= rho.ac
@@ -220,7 +220,7 @@ obrien2002 <- matrix(c(.54, .32, .08, .06), 2, 2,
 obrien2002
 
 ## ----eval=eval----------------------------------------------------------------
-# p_mcnemar.test(n=50, prop=obrien2002, alternative = 'less') |> Spower()
+# p_mcnemar.test(n=50, prop=obrien2002) |> Spower()
 
 ## ----echo=FALSE, collapse=TRUE------------------------------------------------
 if(eval) store$ex.5.3 <- getLastSpower()
@@ -229,14 +229,14 @@ print(store$ex.5.3)
 ## ----eval=eval----------------------------------------------------------------
 # OR <- obrien2002[1,2] / obrien2002[2,1]
 # disc <- obrien2002[1,2] + obrien2002[2,1]
-# p_mcnemar.test(n=50, OR=OR, prop.disc=disc, alternative='greater') |> Spower()
+# p_mcnemar.test(n=50, OR=OR, prop.disc=disc) |> Spower()
 
 ## ----echo=FALSE, collapse=TRUE------------------------------------------------
 if(eval) store$ex.5.3b <- getLastSpower()
 print(store$ex.5.3b)
 
 ## ----eval=eval----------------------------------------------------------------
-# p_mcnemar.test(n=50, prop=obrien2002, alternative='greater', correct=FALSE) |> Spower()
+# p_mcnemar.test(n=50, prop=obrien2002, correct=FALSE) |> Spower()
 
 ## ----echo=FALSE, collapse=TRUE------------------------------------------------
 if(eval) store$ex.5.3c <- getLastSpower()
@@ -332,7 +332,7 @@ if(eval) store$ex.17.3b <- getLastSpower()
 print(store$ex.17.3b)
 
 ## ----eval=eval----------------------------------------------------------------
-# p_var.test(n=interval(10, 200), vars=1, sigma2=1.5, alternative='greater') |>
+# p_var.test(n=interval(10, 200), vars=1, sigma2=1.5, alternative='less') |>
 # 	Spower(power=.80)
 
 ## ----echo=FALSE, collapse=TRUE------------------------------------------------
@@ -340,7 +340,7 @@ if(eval) store$ex.26.3 <- getLastSpower()
 print(store$ex.26.3)
 
 ## ----eval=eval----------------------------------------------------------------
-# # solve n for variance ratio of 1/1.5 = 2/3, two.tailed, 80% power
+# # solve n for variance ratio of 1/1.5 = 2/3, two-sided, 80% power
 # p_var.test(n=interval(50, 300), vars=c(1, 1.5)) |>
 # 	Spower(power=.80)
 

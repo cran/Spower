@@ -1,25 +1,32 @@
 #' p-value from variance test simulation
 #'
-#' Generates one or or more sets of continuous data group-level data
-#' to perform a variance test, and return a p-value. When two-samples
-#' are investigated the \code{\link{var.test}} function will be used,
-#' otherwise functions from the \code{EnvStats} package will be used.
+#' Generates one or more sets of continuous data group-level data
+#' to perform a variance test, and return a p-value. One-sample tests use
+#' \code{\link[EnvStats]{varTest}}. Multi-sample tests use
+#' \code{\link{var.test}} (F-test), \code{\link[EnvStats]{varGroupTest}}
+#' (Levene or Bartlett), or \code{\link{fligner.test}}, depending on \code{test}.
 #'
 #'
-#' @param n sample size per group, assumed equal across groups
+#' @param n sample size per group. Unequal group sizes may be specified
+#'   via \code{n.ratios}
 #' @param vars a vector of variances to use for each group; length of 1 for
 #'   one-sample tests
 #' @param n.ratios allocation ratios reflecting the sample size ratios.
 #'   Default of 1 sets the groups to be the same size (n * n.ratio)
 #' @param alternative character vector passed to \code{alternative} analysis function
-#'   (most commonly, \code{'two.sided', 'greater', 'less'})
+#'   (most commonly, \code{'two.sided', 'greater', 'less'}). One-sided
+#'   tests are only available for the two-sample \code{test = 'F'}
 #' @param test type of test to use in multi-sample applications.
-#'   Can be either \code{'Levene'} (default), \code{'Bartlett'}, or \code{'Fligner'}
+#'   Can be \code{'F'} (two-sample only, via \code{\link{var.test}}),
+#'   \code{'Levene'}, \code{'Bartlett'}, or \code{'Fligner'}. Default
+#'   (\code{NULL}) uses \code{'F'} for two-sample tests and \code{'Levene'}
+#'   for three or more groups
 #' @param sigma2 population variance to test against in one-sample test
 #' @param correct logical; use correction when \code{test = 'Bartlett'}?
-#' @param gen_fun function used to generate the required discrete data.
-#'   Object returned must be a \code{matrix} with k rows and k columns
-#'   of counts. Default uses \code{\link{gen_var.test}}.
+#' @param gen_fun function used to generate the required data.
+#'   Object returned must be a \code{data.frame} with the column \code{"DV"}
+#'   and, for multi-sample tests, the column \code{"group"}.
+#'   Default uses \code{\link{gen_var.test}}.
 #'   User defined version of this function must include the argument \code{...}
 #' @param return_analysis logical; return the analysis object for further
 #'   extraction and customization?
@@ -40,6 +47,10 @@
 #' # return analysis object
 #' p_var.test(100, vars=10, sigma2=9, return_analysis = TRUE)
 #'
+#' # two sample (F-test by default)
+#' p_var.test(100, vars=c(10, 12))
+#' p_var.test(100, vars=c(10, 12), test = 'Levene')
+#'
 #' # three sample
 #' p_var.test(100, vars=c(10, 9, 11))
 #' p_var.test(100, vars=c(10, 9, 11), test = 'Fligner')
@@ -55,36 +66,30 @@
 #'
 p_var.test <- function(n, vars, n.ratios = rep(1, length(vars)),
 					   sigma2 = 1, alternative = 'two.sided',
-					   test = 'Levene', correct = TRUE,
+					   test = NULL, correct = TRUE,
 					   gen_fun=gen_var.test, return_analysis = FALSE,
 					   ...){
-	stopifnot(test %in% c('Levene', 'Bartlett', 'Fligner'))
+	k <- length(vars)
+	if(is.null(test))
+		test <- if(k == 2) 'F' else 'Levene'
+	test <- match.arg(test, c('F', 'Levene', 'Bartlett', 'Fligner'))
+	if(k > 2 && test == 'F')
+		stop('test = \'F\' only available for two-sample tests', call.=FALSE)
+	if(k > 1 && test != 'F' && alternative != 'two.sided')
+		stop('One-sided tests only available for test = \'F\'', call.=FALSE)
 	dat <- gen_fun(n=n, n.ratios=n.ratios, vars=vars, ...)
-	if(test == 'Flinger' && alternative != 'two.sided')
-		stop('flinger.test() does not have an alternative option')
-	if(test == 'Flinger' && alternative != 'two.sided')
-		stop('flinger.test() does not have an alternative option')
-	if(length(vars) > 2 && alternative != 'two.sided')
-		stop('One-sided tests not meaningful for three or more groups')
-	res <- if(length(vars) == 1){
+	res <- if(k == 1){
 		EnvStats::varTest(dat$DV, sigma.squared = sigma2,
 						  alternative=alternative)
 	} else {
-		if(length(vars) == 2){
-			if(test == 'Fligner'){
-				with(dat, fligner.test(DV ~ group))
-			} else {
-				with(dat, var.test(DV ~ group, alternative=alternative))
-			}
-		} else {
-			if(test == 'Fligner'){
-				with(dat, fligner.test(DV ~ group))
-			} else with(dat,
-				  EnvStats::varGroupTest(DV ~ group, test=test, correct=correct))
-		}
+		switch(test,
+			   F = with(dat, var.test(DV ~ group, alternative=alternative)),
+			   Fligner = with(dat, fligner.test(DV ~ group)),
+			   with(dat, EnvStats::varGroupTest(DV ~ group, test=test,
+			   								 correct=correct)))
 	}
 	if(return_analysis) return(res)
-	p <- res$p.value
+	p <- unname(res$p.value)
 	p
 }
 
@@ -95,11 +100,11 @@ gen_var.test <- function(n, vars, n.ratios = rep(1, length(vars)), ...){
 	dat <- if(length(sds) == 1){
 		data.frame(DV=rnorm(n, sd=sds))
 	} else {
-		dv <- sapply(1:length(sds), \(i){
+		dv <- lapply(1:length(sds), \(i){
 			rnorm(n * n.ratios[i], sd=sds[i])
 		})
 		group <- rep(paste0('G', 1:length(sds)), times=n*n.ratios)
-		data.frame(DV=as.vector(dv), group=group)
+		data.frame(DV=unlist(dv), group=group)
 	}
 	dat
 }

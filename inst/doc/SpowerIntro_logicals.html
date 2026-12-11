@@ -12,50 +12,36 @@
 
 <meta name="author" content="Phil Chalmers" />
 
-<meta name="date" content="2026-10-20" />
+<meta name="date" content="2026-12-11" />
 
 <title>Logical Vectors, Bayesian power analyses, and ROPEs</title>
 
-<script>// Hide empty <a> tag within highlighted CodeBlock for screen reader accessibility (see https://github.com/jgm/pandoc/issues/6352#issuecomment-626106786) -->
-// v0.0.1
-// Written by JooYoung Seo (jooyoung@psu.edu) and Atsushi Yasumoto on June 1st, 2020.
-
-document.addEventListener('DOMContentLoaded', function() {
-  const codeList = document.getElementsByClassName("sourceCode");
-  for (var i = 0; i < codeList.length; i++) {
-    var linkList = codeList[i].getElementsByTagName('a');
-    for (var j = 0; j < linkList.length; j++) {
-      if (linkList[j].innerHTML === "") {
-        linkList[j].setAttribute('aria-hidden', 'true');
-      }
-    }
-  }
-});
-</script>
 
 <style type="text/css">
-  code{white-space: pre-wrap;}
-  span.smallcaps{font-variant: small-caps;}
-  span.underline{text-decoration: underline;}
-  div.column{display: inline-block; vertical-align: top; width: 50%;}
-  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-  ul.task-list{list-style: none;}
-    </style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
 
 
 
 <style type="text/css">
-  code {
-    white-space: pre;
-  }
-  .sourceCode {
-    overflow: visible;
-  }
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
 </style>
 <style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
 pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
 div.sourceCode { margin: 1em 0; }
 pre.sourceCode { margin: 0; }
@@ -67,55 +53,54 @@ pre > code.sourceCode { white-space: pre-wrap; }
 pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
 }
 pre.numberSource code
-  { counter-reset: source-line 0; }
+{ counter-reset: source-line 0; }
 pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
+{ position: relative; left: -4em; counter-increment: source-line; }
 pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-    color: #aaaaaa;
-  }
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
 div.sourceCode
-  {   }
+{ }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-code span.at { color: #7d9029; } /* Attribute */
-code span.bn { color: #40a070; } /* BaseN */
-code span.bu { } /* BuiltIn */
-code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-code span.ch { color: #4070a0; } /* Char */
-code span.cn { color: #880000; } /* Constant */
-code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-code span.dt { color: #902000; } /* DataType */
-code span.dv { color: #40a070; } /* DecVal */
-code span.er { color: #ff0000; font-weight: bold; } /* Error */
-code span.ex { } /* Extension */
-code span.fl { color: #40a070; } /* Float */
-code span.fu { color: #06287e; } /* Function */
-code span.im { } /* Import */
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-code span.op { color: #666666; } /* Operator */
-code span.ot { color: #007020; } /* Other */
-code span.pp { color: #bc7a00; } /* Preprocessor */
-code span.sc { color: #4070a0; } /* SpecialChar */
-code span.ss { color: #bb6688; } /* SpecialString */
-code span.st { color: #4070a0; } /* String */
-code span.va { color: #19177c; } /* Variable */
-code span.vs { color: #4070a0; } /* VerbatimString */
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
 </style>
 <script>
 // apply pandoc div.sourceCode style to pre.sourceCode instead
@@ -343,25 +328,25 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <h1 class="title toc-ignore">Logical Vectors, Bayesian power analyses, and ROPEs</h1>
 <h4 class="author">Phil Chalmers</h4>
-<h4 class="date">October 20, 2026</h4>
+<h4 class="date">December 11, 2026</h4>
 
 
 <div id="TOC">
 <ul>
-<li><a href="#logical-returns">Logical returns</a>
+<li><a href="#logical-returns" id="toc-logical-returns">Logical returns</a>
 <ul>
-<li><a href="#confidence-and-credible-intervals">Confidence (and credible) intervals</a>
+<li><a href="#confidence-and-credible-intervals" id="toc-confidence-and-credible-intervals">Confidence (and credible) intervals</a>
 <ul>
-<li><a href="#using-previouls-defined-simulation-code">Using previouls defined simulation code</a></li>
+<li><a href="#using-previouls-defined-simulation-code" id="toc-using-previouls-defined-simulation-code">Using previouls defined simulation code</a></li>
 </ul></li>
-<li><a href="#precision-criterion">Precision criterion</a></li>
-<li><a href="#bayes-factors">Bayes Factors</a></li>
+<li><a href="#precision-criterion" id="toc-precision-criterion">Precision criterion</a></li>
+<li><a href="#bayes-factors" id="toc-bayes-factors">Bayes Factors</a></li>
 </ul></li>
-<li><a href="#bayesian-power-analysis-via-posterior-probabiltes">Bayesian power analysis via posterior probabiltes</a></li>
-<li><a href="#regions-of-practical-equivalence-ropes">Regions of practical equivalence (ROPEs)</a>
+<li><a href="#bayesian-power-analysis-via-posterior-probabiltes" id="toc-bayesian-power-analysis-via-posterior-probabiltes">Bayesian power analysis via posterior probabiltes</a></li>
+<li><a href="#regions-of-practical-equivalence-ropes" id="toc-regions-of-practical-equivalence-ropes">Regions of practical equivalence (ROPEs)</a>
 <ul>
-<li><a href="#equivalence-testing">Equivalence testing</a></li>
-<li><a href="#bayesian-approach-to-ropes-hdi-rope">Bayesian approach to ROPEs (HDI + ROPE)</a></li>
+<li><a href="#equivalence-testing" id="toc-equivalence-testing">Equivalence testing</a></li>
+<li><a href="#bayesian-approach-to-ropes-hdi-rope" id="toc-bayesian-approach-to-ropes-hdi-rope">Bayesian approach to ROPEs (HDI + ROPE)</a></li>
 </ul></li>
 </ul>
 </div>
@@ -389,11 +374,11 @@ suppose we’re interested in the power to reject the null hypothesis
 is the probability of the observing the data given the null hypothesis. Normally, one
 could simply write an experiment that returns a <span class="math inline">\(p\)</span>-value in this
 context, such as the following,</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a>p_single.t &lt;-<span class="st"> </span><span class="cf">function</span>(n, mean, <span class="dt">mu=</span><span class="dv">0</span>){</span>
-<span id="cb1-2"><a href="#cb1-2"></a>    g &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">mean=</span>mean)</span>
-<span id="cb1-3"><a href="#cb1-3"></a>    p &lt;-<span class="st"> </span><span class="kw">t.test</span>(g, <span class="dt">mu=</span>mu)<span class="op">$</span>p.value</span>
-<span id="cb1-4"><a href="#cb1-4"></a>    p</span>
-<span id="cb1-5"><a href="#cb1-5"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>p_single.t <span class="ot">&lt;-</span> <span class="cf">function</span>(n, mean, <span class="at">mu=</span><span class="dv">0</span>){</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean=</span>mean)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>    p <span class="ot">&lt;-</span> <span class="fu">t.test</span>(g, <span class="at">mu=</span>mu)<span class="sc">$</span>p.value</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>    p</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>}</span></code></pre></div>
 <p>However, an equivalent way to explore power in this context would be to
 investigate the same null hypothesis via <em>confidence intervals</em> given a
 specific <span class="math inline">\(\alpha\)</span> level to define their range, where <span class="math inline">\(CI_\mu=[CI_{\alpha/2},CI_{1-\alpha/2}]\)</span>.</p>
@@ -410,19 +395,19 @@ interval to construct the same logical output.</p>
 (and therefore a two-tailed, 95% CI is used), and uses the
 <code>is.outside_CI()</code> function to evaluate whether the <span class="math inline">\(\mu_0\)</span> parameter
 falls outside the estimated <code>CI</code> returned from <code>t.test()</code>.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a>l_single.t &lt;-<span class="st"> </span><span class="cf">function</span>(n, mean, <span class="dt">mu=</span><span class="dv">0</span>, <span class="dt">conf.level=</span>.<span class="dv">95</span>){</span>
-<span id="cb2-2"><a href="#cb2-2"></a>    g &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">mean=</span>mean)</span>
-<span id="cb2-3"><a href="#cb2-3"></a>    out &lt;-<span class="st"> </span><span class="kw">t.test</span>(g, <span class="dt">mu=</span>mu, <span class="dt">conf.level=</span>conf.level)</span>
-<span id="cb2-4"><a href="#cb2-4"></a>    CI &lt;-<span class="st"> </span>out<span class="op">$</span>conf.int</span>
-<span id="cb2-5"><a href="#cb2-5"></a>    <span class="kw">is.outside_CI</span>(mu, CI)   <span class="co"># equivalent to: !(CI[1] &lt; mu &amp;&amp; mu &lt; CI[2])</span></span>
-<span id="cb2-6"><a href="#cb2-6"></a>}</span>
-<span id="cb2-7"><a href="#cb2-7"></a></span>
-<span id="cb2-8"><a href="#cb2-8"></a><span class="kw">l_single.t</span>(<span class="dv">100</span>, <span class="dt">mean=</span>.<span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>l_single.t <span class="ot">&lt;-</span> <span class="cf">function</span>(n, mean, <span class="at">mu=</span><span class="dv">0</span>, <span class="at">conf.level=</span>.<span class="dv">95</span>){</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean=</span>mean)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>    out <span class="ot">&lt;-</span> <span class="fu">t.test</span>(g, <span class="at">mu=</span>mu, <span class="at">conf.level=</span>conf.level)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>    CI <span class="ot">&lt;-</span> out<span class="sc">$</span>conf.int</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>    <span class="fu">is.outside_CI</span>(mu, CI)   <span class="co"># equivalent to: !(CI[1] &lt; mu &amp;&amp; mu &lt; CI[2])</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>}</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">l_single.t</span>(<span class="dv">100</span>, <span class="at">mean=</span>.<span class="dv">2</span>)</span></code></pre></div>
 <pre><code>## [1] TRUE</code></pre>
 <p>Evaluating the power analysis with <code>Spower()</code> works out of the box now, noting again that
 <code>l_single.t()</code> will ignore the <code>Spower(..., sig.level)</code> information altogether as it is no longer
 relevant when <code>logical</code> information is returned. The following compares both the <span class="math inline">\(p\)</span>-value and logical CI approaches, both of which provide identical inferential information in this case (this will not always be true; the <span class="math inline">\(t\)</span>-test simply reflects a special case).</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a><span class="kw">p_single.t</span>(<span class="dt">n=</span><span class="dv">100</span>, <span class="dt">mean=</span>.<span class="dv">3</span>) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span><span class="kw">Spower</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">p_single.t</span>(<span class="at">n=</span><span class="dv">100</span>, <span class="at">mean=</span>.<span class="dv">3</span>) <span class="sc">|&gt;</span> <span class="fu">Spower</span>()</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -436,7 +421,7 @@ relevant when <code>logical</code> information is returned. The following compar
 ## Estimate of power: 0.846
 ## 95% Confidence Interval: [0.839, 0.853]
 ## Execution time (H:M:S): 00:00:03</code></pre>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a><span class="kw">l_single.t</span>(<span class="dt">n=</span><span class="dv">100</span>, <span class="dt">mean=</span>.<span class="dv">3</span>) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span><span class="kw">Spower</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">l_single.t</span>(<span class="at">n=</span><span class="dv">100</span>, <span class="at">mean=</span>.<span class="dv">3</span>) <span class="sc">|&gt;</span> <span class="fu">Spower</span>()</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -453,15 +438,15 @@ relevant when <code>logical</code> information is returned. The following compar
 <div id="using-previouls-defined-simulation-code" class="section level3">
 <h3>Using previouls defined simulation code</h3>
 <p>Note that even in the CI context presented above, writing user-defined functions may not be entirely necessary. This is because the related, internally defined function <code>p_t.test()</code> can be used to obtain the same CI information by returning the model itself, and subsequently extracting the <code>$conf.int</code> element. The benefit of this, as shown below, is that users do not need to reinvent the data generation and analysis portions of the experiment if this is already available in the package.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a>l_single.t &lt;-<span class="st"> </span><span class="cf">function</span>(n, mean, <span class="dt">mu=</span><span class="dv">0</span>, <span class="dt">conf.level=</span>.<span class="dv">95</span>){</span>
-<span id="cb8-2"><a href="#cb8-2"></a>    <span class="co"># return analysis output from t.test() for further extraction</span></span>
-<span id="cb8-3"><a href="#cb8-3"></a>    out &lt;-<span class="st"> </span><span class="kw">p_t.test</span>(<span class="dt">n=</span>n, <span class="dt">d=</span>mean, <span class="dt">mu=</span>mu, <span class="dt">type=</span><span class="st">&#39;one.sample&#39;</span>, </span>
-<span id="cb8-4"><a href="#cb8-4"></a>                    <span class="dt">conf.level=</span>conf.level, <span class="dt">return_analysis=</span><span class="ot">TRUE</span>)</span>
-<span id="cb8-5"><a href="#cb8-5"></a>    CI &lt;-<span class="st"> </span>out<span class="op">$</span>conf.int</span>
-<span id="cb8-6"><a href="#cb8-6"></a>    <span class="kw">is.outside_CI</span>(mu, CI)</span>
-<span id="cb8-7"><a href="#cb8-7"></a>}</span>
-<span id="cb8-8"><a href="#cb8-8"></a></span>
-<span id="cb8-9"><a href="#cb8-9"></a><span class="kw">l_single.t</span>(<span class="dv">100</span>, <span class="dt">mean=</span>.<span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>l_single.t <span class="ot">&lt;-</span> <span class="cf">function</span>(n, mean, <span class="at">mu=</span><span class="dv">0</span>, <span class="at">conf.level=</span>.<span class="dv">95</span>){</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>    <span class="co"># return analysis output from t.test() for further extraction</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    out <span class="ot">&lt;-</span> <span class="fu">p_t.test</span>(<span class="at">n=</span>n, <span class="at">d=</span>mean, <span class="at">mu=</span>mu, <span class="at">type=</span><span class="st">&#39;one.sample&#39;</span>, </span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>                    <span class="at">conf.level=</span>conf.level, <span class="at">return_analysis=</span><span class="cn">TRUE</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>    CI <span class="ot">&lt;-</span> out<span class="sc">$</span>conf.int</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>    <span class="fu">is.outside_CI</span>(mu, CI)</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>}</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="fu">l_single.t</span>(<span class="dv">100</span>, <span class="at">mean=</span>.<span class="dv">2</span>)</span></code></pre></div>
 <pre><code>## [1] FALSE</code></pre>
 </div>
 </div>
@@ -483,20 +468,20 @@ of the null, <span class="math inline">\(\mu_0=0\)</span>, and b) a CI width les
 1/4 standardized mean units. What value of <span class="math inline">\(N\)</span> would be required to obtain such a
 significant and sufficiently accurate inference to obtain a power of 80% given, say,
 the “small” effect size of <span class="math inline">\(d=0.2\)</span>?</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a>l_precision &lt;-<span class="st"> </span><span class="cf">function</span>(n, mean, CI.width, <span class="dt">mu=</span><span class="dv">0</span>, <span class="dt">alpha=</span>.<span class="dv">05</span>){</span>
-<span id="cb10-2"><a href="#cb10-2"></a>    g &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">mean=</span>mean)</span>
-<span id="cb10-3"><a href="#cb10-3"></a>    out &lt;-<span class="st"> </span><span class="kw">t.test</span>(g, <span class="dt">mu=</span>mu)</span>
-<span id="cb10-4"><a href="#cb10-4"></a>    CI &lt;-<span class="st"> </span>out<span class="op">$</span>conf.int</span>
-<span id="cb10-5"><a href="#cb10-5"></a>    width &lt;-<span class="st"> </span>CI[<span class="dv">2</span>] <span class="op">-</span><span class="st"> </span>CI[<span class="dv">1</span>]</span>
-<span id="cb10-6"><a href="#cb10-6"></a>    <span class="co"># return TRUE if significant and CI is sufficiently narrow</span></span>
-<span id="cb10-7"><a href="#cb10-7"></a>    out<span class="op">$</span>p.value <span class="op">&lt;</span><span class="st"> </span>alpha <span class="op">&amp;&amp;</span><span class="st"> </span>width <span class="op">&lt;</span><span class="st"> </span>CI.width   </span>
-<span id="cb10-8"><a href="#cb10-8"></a>}</span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1"></a><span class="kw">l_precision</span>(<span class="dt">n=</span><span class="kw">interval</span>(<span class="dv">10</span>, <span class="dv">500</span>), <span class="dt">mean=</span>.<span class="dv">2</span>, <span class="dt">CI.width=</span><span class="dv">1</span><span class="op">/</span><span class="dv">4</span>) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span></span>
-<span id="cb11-2"><a href="#cb11-2"></a><span class="st">    </span><span class="kw">Spower</span>(<span class="dt">power=</span>.<span class="dv">80</span>)</span>
-<span id="cb11-3"><a href="#cb11-3"></a></span>
-<span id="cb11-4"><a href="#cb11-4"></a><span class="co"># equivalently: </span></span>
-<span id="cb11-5"><a href="#cb11-5"></a><span class="co"># l_precision(n=NA, mean=.2, CI.width=1/4) |&gt; </span></span>
-<span id="cb11-6"><a href="#cb11-6"></a><span class="co">#    Spower(power=.80, interval=c(10, 500))</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>l_precision <span class="ot">&lt;-</span> <span class="cf">function</span>(n, mean, CI.width, <span class="at">mu=</span><span class="dv">0</span>, <span class="at">alpha=</span>.<span class="dv">05</span>){</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean=</span>mean)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>    out <span class="ot">&lt;-</span> <span class="fu">t.test</span>(g, <span class="at">mu=</span>mu)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>    CI <span class="ot">&lt;-</span> out<span class="sc">$</span>conf.int</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>    width <span class="ot">&lt;-</span> CI[<span class="dv">2</span>] <span class="sc">-</span> CI[<span class="dv">1</span>]</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    <span class="co"># return TRUE if significant and CI is sufficiently narrow</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>    out<span class="sc">$</span>p.value <span class="sc">&lt;</span> alpha <span class="sc">&amp;&amp;</span> width <span class="sc">&lt;</span> CI.width   </span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">l_precision</span>(<span class="at">n=</span><span class="fu">interval</span>(<span class="dv">10</span>, <span class="dv">500</span>), <span class="at">mean=</span>.<span class="dv">2</span>, <span class="at">CI.width=</span><span class="dv">1</span><span class="sc">/</span><span class="dv">4</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>    <span class="fu">Spower</span>(<span class="at">power=</span>.<span class="dv">80</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co"># equivalently: </span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co"># l_precision(n=NA, mean=.2, CI.width=1/4) |&gt; </span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#    Spower(power=.80, interval=c(10, 500))</span></span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -512,8 +497,8 @@ the “small” effect size of <span class="math inline">\(d=0.2\)</span>?</p>
 ## Execution time (H:M:S): 00:00:22</code></pre>
 <p>Compared to the required <span class="math inline">\(N\)</span> from a power analysis that just contains a
 significant result, this joint practical significance criteria requires a meaningfully higher sample size. Note that in the special case where <code>CI.width=Inf</code> then all CI widths will be accepted, which will result in the same power output that would have been obtained using <code>p_single.t()</code>.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1"></a><span class="kw">l_precision</span>(<span class="dt">n=</span><span class="kw">interval</span>(<span class="dv">10</span>, <span class="dv">500</span>), <span class="dt">mean=</span>.<span class="dv">2</span>, <span class="dt">CI.width=</span><span class="ot">Inf</span>) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span></span>
-<span id="cb13-2"><a href="#cb13-2"></a><span class="st">    </span><span class="kw">Spower</span>(<span class="dt">power=</span>.<span class="dv">80</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">l_precision</span>(<span class="at">n=</span><span class="fu">interval</span>(<span class="dv">10</span>, <span class="dv">500</span>), <span class="at">mean=</span>.<span class="dv">2</span>, <span class="at">CI.width=</span><span class="cn">Inf</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>    <span class="fu">Spower</span>(<span class="at">power=</span>.<span class="dv">80</span>)</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -555,16 +540,16 @@ and <code>FALSE</code> if less than or equal to 3.</p>
 <p>Finally, to ensure that nothing important is lost in the simulation experiment code
 a <code>data.frame()</code> object is returned instead of just the <code>logical</code> information,
 while <code>Spower()</code> is informed to only focus on the <code>logical</code> information for the purpose of the power computations.</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1"></a>l_single.Bayes.t_BF &lt;-<span class="st"> </span><span class="cf">function</span>(n, mean, <span class="dt">mu=</span><span class="dv">0</span>, <span class="dt">bf.cut=</span><span class="dv">3</span>){</span>
-<span id="cb15-2"><a href="#cb15-2"></a>    g &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">mean=</span>mean)</span>
-<span id="cb15-3"><a href="#cb15-3"></a>    res &lt;-<span class="st"> </span>BayesFactor<span class="op">::</span><span class="kw">ttestBF</span>(g, <span class="dt">mu=</span>mu)   </span>
-<span id="cb15-4"><a href="#cb15-4"></a>    bf &lt;-<span class="st"> </span><span class="kw">exp</span>(<span class="kw">as.numeric</span>(res<span class="op">@</span>bayesFactor[<span class="dv">1</span>])) <span class="co"># Bayes factor</span></span>
-<span id="cb15-5"><a href="#cb15-5"></a>    <span class="kw">data.frame</span>(<span class="dt">largeBF=</span>bf <span class="op">&gt;</span><span class="st"> </span>bf.cut, <span class="dt">bf=</span>bf)</span>
-<span id="cb15-6"><a href="#cb15-6"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>l_single.Bayes.t_BF <span class="ot">&lt;-</span> <span class="cf">function</span>(n, mean, <span class="at">mu=</span><span class="dv">0</span>, <span class="at">bf.cut=</span><span class="dv">3</span>){</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean=</span>mean)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>    res <span class="ot">&lt;-</span> BayesFactor<span class="sc">::</span><span class="fu">ttestBF</span>(g, <span class="at">mu=</span>mu)   </span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>    bf <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">as.numeric</span>(res<span class="sc">@</span>bayesFactor[<span class="dv">1</span>])) <span class="co"># Bayes factor</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>    <span class="fu">data.frame</span>(<span class="at">largeBF=</span>bf <span class="sc">&gt;</span> bf.cut, <span class="at">bf=</span>bf)</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>}</span></code></pre></div>
 <p>Evaluating this simulation with <span class="math inline">\(N=100\)</span>,
 <span class="math inline">\(\mu=.5\)</span>, and <span class="math inline">\(\mu_0=.3\)</span> gives the following power estimate.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1"></a><span class="kw">l_single.Bayes.t_BF</span>(<span class="dt">n=</span><span class="dv">100</span>, <span class="dt">mean=</span>.<span class="dv">5</span>, <span class="dt">mu=</span>.<span class="dv">3</span>) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span><span class="kw">Spower</span>(<span class="dt">select=</span><span class="st">&#39;largeBF&#39;</span>) -&gt;<span class="st"> </span>BFsim</span>
-<span id="cb16-2"><a href="#cb16-2"></a>BFsim</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">l_single.Bayes.t_BF</span>(<span class="at">n=</span><span class="dv">100</span>, <span class="at">mean=</span>.<span class="dv">5</span>, <span class="at">mu=</span>.<span class="dv">3</span>) <span class="sc">|&gt;</span> <span class="fu">Spower</span>(<span class="at">select=</span><span class="st">&#39;largeBF&#39;</span>) <span class="ot">-&gt;</span> BFsim</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>BFsim</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -577,10 +562,10 @@ while <code>Spower()</code> is informed to only focus on the <code>logical</code
 ## 
 ## Estimate of power: 0.265
 ## 95% Confidence Interval: [0.257, 0.274]
-## Execution time (H:M:S): 00:01:25</code></pre>
+## Execution time (H:M:S): 00:01:43</code></pre>
 <p>To view the complete simulation results use <code>SimResults()</code> on the resulting output, which if useful could be further plotted. Note that when plotting Bayes factors it is advantageous to present the plot in natural log units.</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1"></a>BFresults &lt;-<span class="st"> </span><span class="kw">SimResults</span>(BFsim)</span>
-<span id="cb18-2"><a href="#cb18-2"></a>BFresults</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>BFresults <span class="ot">&lt;-</span> <span class="fu">SimResults</span>(BFsim)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>BFresults</span></code></pre></div>
 <pre><code>## # A tibble: 10,000 × 6
 ##        n  mean    mu sig.level largeBF      bf
 ##    &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;     &lt;dbl&gt; &lt;lgl&gt;     &lt;dbl&gt;
@@ -595,12 +580,12 @@ while <code>Spower()</code> is informed to only focus on the <code>logical</code
 ##  9   100   0.5   0.3      0.05 TRUE     11.3  
 ## 10   100   0.5   0.3      0.05 TRUE      4.11 
 ## # ℹ 9,990 more rows</code></pre>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1"></a><span class="co"># use log-scale for Bayes factors as this is a more useful metric</span></span>
-<span id="cb20-2"><a href="#cb20-2"></a><span class="kw">library</span>(ggplot2)</span>
-<span id="cb20-3"><a href="#cb20-3"></a><span class="kw">ggplot</span>(BFresults, <span class="kw">aes</span>(<span class="kw">log</span>(bf), <span class="dt">fill=</span>largeBF)) <span class="op">+</span><span class="st"> </span></span>
-<span id="cb20-4"><a href="#cb20-4"></a><span class="st">    </span><span class="kw">geom_histogram</span>(<span class="dt">bins=</span><span class="dv">50</span>) <span class="op">+</span><span class="st"> </span><span class="kw">geom_vline</span>(<span class="dt">xintercept=</span><span class="kw">log</span>(<span class="dv">3</span>)) <span class="op">+</span><span class="st"> </span></span>
-<span id="cb20-5"><a href="#cb20-5"></a><span class="st">    </span><span class="kw">ggtitle</span>(<span class="st">&#39;log(BF) distribution&#39;</span>)</span></code></pre></div>
-<p><img src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># use log-scale for Bayes factors as this is a more useful metric</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="fu">ggplot</span>(BFresults, <span class="fu">aes</span>(<span class="fu">log</span>(bf), <span class="at">fill=</span>largeBF)) <span class="sc">+</span> </span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="at">bins=</span><span class="dv">50</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept=</span><span class="fu">log</span>(<span class="dv">3</span>)) <span class="sc">+</span> </span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>    <span class="fu">ggtitle</span>(<span class="st">&#39;log(BF) distribution&#39;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
 </div>
 </div>
 <div id="bayesian-power-analysis-via-posterior-probabiltes" class="section level1">
@@ -629,24 +614,24 @@ alternative hypothesis (hence, the posterior probability returned
 corresponds to <span class="math inline">\(P(\mu \ne \mu_0|D)\)</span>). The following also assumes that
 the competing hypotheses are equally likely when obtaining the posterior
 probability (hence, prior odds are 1:1, reflected in the argument <code>prior_odds</code>).</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1"></a><span class="co"># assuming P(H1)/P(H0) are equally likely; hence, prior_odds = 1</span></span>
-<span id="cb21-2"><a href="#cb21-2"></a>pp_single.Bayes.t &lt;-<span class="st"> </span><span class="cf">function</span>(n, mean, mu, <span class="dt">prior_odds =</span> <span class="dv">1</span>){</span>
-<span id="cb21-3"><a href="#cb21-3"></a>    g &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">mean=</span>mean)</span>
-<span id="cb21-4"><a href="#cb21-4"></a>    res &lt;-<span class="st"> </span>BayesFactor<span class="op">::</span><span class="kw">ttestBF</span>(g, <span class="dt">mu=</span>mu)   </span>
-<span id="cb21-5"><a href="#cb21-5"></a>    bf &lt;-<span class="st"> </span><span class="kw">exp</span>(<span class="kw">as.numeric</span>(res<span class="op">@</span>bayesFactor[<span class="dv">1</span>])) <span class="co"># Bayes factor</span></span>
-<span id="cb21-6"><a href="#cb21-6"></a>    posterior_odds &lt;-<span class="st"> </span>bf <span class="op">*</span><span class="st"> </span>prior_odds</span>
-<span id="cb21-7"><a href="#cb21-7"></a>    posterior &lt;-<span class="st"> </span>posterior_odds <span class="op">/</span><span class="st"> </span>(posterior_odds <span class="op">+</span><span class="st"> </span><span class="dv">1</span>)   </span>
-<span id="cb21-8"><a href="#cb21-8"></a>    posterior   <span class="co"># P(H_1|D)</span></span>
-<span id="cb21-9"><a href="#cb21-9"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="co"># assuming P(H1)/P(H0) are equally likely; hence, prior_odds = 1</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>pp_single.Bayes.t <span class="ot">&lt;-</span> <span class="cf">function</span>(n, mean, mu, <span class="at">prior_odds =</span> <span class="dv">1</span>){</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean=</span>mean)</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>    res <span class="ot">&lt;-</span> BayesFactor<span class="sc">::</span><span class="fu">ttestBF</span>(g, <span class="at">mu=</span>mu)   </span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>    bf <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">as.numeric</span>(res<span class="sc">@</span>bayesFactor[<span class="dv">1</span>])) <span class="co"># Bayes factor</span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>    posterior_odds <span class="ot">&lt;-</span> bf <span class="sc">*</span> prior_odds</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>    posterior <span class="ot">&lt;-</span> posterior_odds <span class="sc">/</span> (posterior_odds <span class="sc">+</span> <span class="dv">1</span>)   </span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>    posterior   <span class="co"># P(H_1|D)</span></span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a>}</span></code></pre></div>
 <p>For the Bayesian <span class="math inline">\(t\)</span>-test definition in the next code chunk
 evaluation, “significance” is obtained whenever the sample posterior is
 <em>greater</em> than <code>sig.level = .90</code>, demonstrating strong support of <span class="math inline">\(H_1\)</span>.
 Note that this is a more strict criteria than the null hypothesis
 criteria presented in the introduction vignette, and therefore has
 notably lower power.</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1"></a><span class="co"># power cut-off for a significantly supportive posterior is &gt; 0.90</span></span>
-<span id="cb22-2"><a href="#cb22-2"></a><span class="kw">pp_single.Bayes.t</span>(<span class="dt">n=</span><span class="dv">100</span>, <span class="dt">mean=</span>.<span class="dv">5</span>, <span class="dt">mu=</span>.<span class="dv">3</span>) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span></span>
-<span id="cb22-3"><a href="#cb22-3"></a><span class="st">    </span><span class="kw">Spower</span>(<span class="dt">sig.level =</span> <span class="fl">.90</span>, <span class="dt">sig.direction =</span> <span class="st">&#39;above&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># power cut-off for a significantly supportive posterior is &gt; 0.90</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">pp_single.Bayes.t</span>(<span class="at">n=</span><span class="dv">100</span>, <span class="at">mean=</span>.<span class="dv">5</span>, <span class="at">mu=</span>.<span class="dv">3</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>    <span class="fu">Spower</span>(<span class="at">sig.level =</span> .<span class="dv">90</span>, <span class="at">sig.direction =</span> <span class="st">&#39;above&#39;</span>)</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -659,7 +644,7 @@ notably lower power.</p>
 ## 
 ## Estimate of power: 0.150
 ## 95% Confidence Interval: [0.143, 0.157]
-## Execution time (H:M:S): 00:01:21</code></pre>
+## Execution time (H:M:S): 00:01:36</code></pre>
 <p>With this approach all of the power analysis criteria described in
 <code>help(Spower)</code> are still possible, where for instance solving other
 experimental components (such as the sample size <code>n</code>) are easy to setup
@@ -696,16 +681,16 @@ only one tail of the equivalence interval is of interest.</p>
 difference between the groups was <span class="math inline">\(\mu_d = \mu_2 - \mu_1 = 1\)</span> (labeled <code>delta</code>), and each group had an <span class="math inline">\(SD = 2.5\)</span> (labeled <code>sds</code>).
 Furthermore, suppose <em>any</em> true difference that fell within the equivalence interval <span class="math inline">\([-2.5, 2.5]\)</span> (labeled <code>equiv</code>)
 would be deemed practically equivalent a priori. The power to jointly reject the above null hypotheses, and therefore conclude the groups are practically equivalence (<span class="math inline">\(H_1\)</span>), is evaluated in the following output for an experiment with <span class="math inline">\(N=100\)</span> observations (<span class="math inline">\(n=50\)</span> for each group).</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1"></a>l_equiv.t &lt;-<span class="st"> </span><span class="cf">function</span>(n, delta, equiv, <span class="dt">sds =</span> <span class="kw">c</span>(<span class="dv">1</span>,<span class="dv">1</span>), </span>
-<span id="cb24-2"><a href="#cb24-2"></a>                      <span class="dt">sig.level =</span> <span class="fl">.025</span>){</span>
-<span id="cb24-3"><a href="#cb24-3"></a>    g1 &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">mean=</span><span class="dv">0</span>, <span class="dt">sd=</span>sds[<span class="dv">1</span>])</span>
-<span id="cb24-4"><a href="#cb24-4"></a>    g2 &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">mean=</span>delta, <span class="dt">sd=</span>sds[<span class="dv">2</span>])</span>
-<span id="cb24-5"><a href="#cb24-5"></a>    outL &lt;-<span class="st"> </span><span class="kw">t.test</span>(g2, g1, <span class="dt">mu=</span><span class="op">-</span>equiv[<span class="dv">1</span>], <span class="dt">alternative =</span> <span class="st">&quot;less&quot;</span>)<span class="op">$</span>p.value</span>
-<span id="cb24-6"><a href="#cb24-6"></a>    outU &lt;-<span class="st"> </span><span class="kw">t.test</span>(g2, g1, <span class="dt">mu=</span>equiv[<span class="dv">2</span>], <span class="dt">alternative =</span> <span class="st">&quot;less&quot;</span>)<span class="op">$</span>p.value</span>
-<span id="cb24-7"><a href="#cb24-7"></a>    outL <span class="op">&lt;</span><span class="st"> </span>sig.level <span class="op">&amp;&amp;</span><span class="st"> </span>outU <span class="op">&lt;</span><span class="st"> </span>sig.level</span>
-<span id="cb24-8"><a href="#cb24-8"></a>}</span></code></pre></div>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1"></a><span class="kw">l_equiv.t</span>(<span class="dv">50</span>, <span class="dt">delta=</span><span class="dv">1</span>, <span class="dt">equiv=</span><span class="kw">c</span>(<span class="op">-</span><span class="fl">2.5</span>, <span class="fl">2.5</span>), </span>
-<span id="cb25-2"><a href="#cb25-2"></a>          <span class="dt">sds=</span><span class="kw">c</span>(<span class="fl">2.5</span>, <span class="fl">2.5</span>)) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span><span class="kw">Spower</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>l_equiv.t <span class="ot">&lt;-</span> <span class="cf">function</span>(n, delta, equiv, <span class="at">sds =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>), </span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>                      <span class="at">sig.level =</span> .<span class="dv">025</span>){</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>    g1 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean=</span><span class="dv">0</span>, <span class="at">sd=</span>sds[<span class="dv">1</span>])</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>    g2 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean=</span>delta, <span class="at">sd=</span>sds[<span class="dv">2</span>])</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>    outL <span class="ot">&lt;-</span> <span class="fu">t.test</span>(g2, g1, <span class="at">mu=</span><span class="sc">-</span>equiv[<span class="dv">1</span>], <span class="at">alternative =</span> <span class="st">&quot;less&quot;</span>)<span class="sc">$</span>p.value</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>    outU <span class="ot">&lt;-</span> <span class="fu">t.test</span>(g2, g1, <span class="at">mu=</span>equiv[<span class="dv">2</span>], <span class="at">alternative =</span> <span class="st">&quot;less&quot;</span>)<span class="sc">$</span>p.value</span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>    outL <span class="sc">&lt;</span> sig.level <span class="sc">&amp;&amp;</span> outU <span class="sc">&lt;</span> sig.level</span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">l_equiv.t</span>(<span class="dv">50</span>, <span class="at">delta=</span><span class="dv">1</span>, <span class="at">equiv=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.5</span>, <span class="fl">2.5</span>), </span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>          <span class="at">sds=</span><span class="fu">c</span>(<span class="fl">2.5</span>, <span class="fl">2.5</span>)) <span class="sc">|&gt;</span> <span class="fu">Spower</span>()</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -722,13 +707,13 @@ would be deemed practically equivalent a priori. The power to jointly reject the
 <p>In this case, the power to conclude that the two groups are equivalent, expressed as a percentage, is 84%.
 You can verify that these computations are correct by comparing to
 established software for now, such as via the <code>TOSTER</code> package.</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1"></a>TOSTER<span class="op">::</span><span class="kw">power_t_TOST</span>(<span class="dt">n =</span> <span class="dv">50</span>,</span>
-<span id="cb27-2"><a href="#cb27-2"></a>             <span class="dt">delta =</span> <span class="dv">1</span>,</span>
-<span id="cb27-3"><a href="#cb27-3"></a>             <span class="dt">sd =</span> <span class="fl">2.5</span>,</span>
-<span id="cb27-4"><a href="#cb27-4"></a>             <span class="dt">eqb =</span> <span class="fl">2.5</span>,</span>
-<span id="cb27-5"><a href="#cb27-5"></a>             <span class="dt">alpha =</span> <span class="fl">.025</span>,</span>
-<span id="cb27-6"><a href="#cb27-6"></a>             <span class="dt">power =</span> <span class="ot">NULL</span>,</span>
-<span id="cb27-7"><a href="#cb27-7"></a>             <span class="dt">type =</span> <span class="st">&quot;two.sample&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>TOSTER<span class="sc">::</span><span class="fu">power_t_TOST</span>(<span class="at">n =</span> <span class="dv">50</span>,</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>             <span class="at">delta =</span> <span class="dv">1</span>,</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>             <span class="at">sd =</span> <span class="fl">2.5</span>,</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>             <span class="at">eqb =</span> <span class="fl">2.5</span>,</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>             <span class="at">alpha =</span> .<span class="dv">025</span>,</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>             <span class="at">power =</span> <span class="cn">NULL</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a>             <span class="at">type =</span> <span class="st">&quot;two.sample&quot;</span>)</span></code></pre></div>
 <pre><code>     Two-sample TOST power calculation 
 
           power = 0.8438747
@@ -741,15 +726,15 @@ established software for now, such as via the <code>TOSTER</code> package.</p>
 
 NOTE: n is number in *each* group</code></pre>
 <p>Again, the same type of logic can be evaluated using <code>CI</code>s alone, and with the built-in <code>p_t.test()</code> function, where in this case <code>TRUE</code> is returned if the estimated 90% <code>CI</code> falls within the defined equivalence interval.</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1"></a>l_equiv.t_CI &lt;-<span class="st"> </span><span class="cf">function</span>(n, delta, equiv, </span>
-<span id="cb29-2"><a href="#cb29-2"></a>                         <span class="dt">sds =</span> <span class="kw">c</span>(<span class="dv">1</span>,<span class="dv">1</span>), <span class="dt">conf.level =</span> <span class="fl">.95</span>){</span>
-<span id="cb29-3"><a href="#cb29-3"></a>    out &lt;-<span class="st"> </span><span class="kw">p_t.test</span>(n, delta, <span class="dt">sds=</span>sds, <span class="dt">conf.level=</span>conf.level, </span>
-<span id="cb29-4"><a href="#cb29-4"></a>                    <span class="dt">return_analysis=</span><span class="ot">TRUE</span>)</span>
-<span id="cb29-5"><a href="#cb29-5"></a>    <span class="kw">is.CI_within</span>(out<span class="op">$</span>conf.int, <span class="dt">interval=</span>equiv)  <span class="co"># returns TRUE if CI is within equiv interval</span></span>
-<span id="cb29-6"><a href="#cb29-6"></a>}</span></code></pre></div>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1"></a><span class="co"># an equivalent power analysis for &quot;equivalence tests&quot; via CI evaluations</span></span>
-<span id="cb30-2"><a href="#cb30-2"></a><span class="kw">l_equiv.t_CI</span>(<span class="dv">50</span>, <span class="dt">delta=</span><span class="dv">1</span>, <span class="dt">equiv=</span><span class="kw">c</span>(<span class="op">-</span><span class="fl">2.5</span>, <span class="fl">2.5</span>), </span>
-<span id="cb30-3"><a href="#cb30-3"></a>          <span class="dt">sds=</span><span class="kw">c</span>(<span class="fl">2.5</span>, <span class="fl">2.5</span>)) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span><span class="kw">Spower</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>l_equiv.t_CI <span class="ot">&lt;-</span> <span class="cf">function</span>(n, delta, equiv, </span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>                         <span class="at">sds =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>), <span class="at">conf.level =</span> .<span class="dv">95</span>){</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a>    out <span class="ot">&lt;-</span> <span class="fu">p_t.test</span>(n, delta, <span class="at">sds=</span>sds, <span class="at">conf.level=</span>conf.level, </span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a>                    <span class="at">return_analysis=</span><span class="cn">TRUE</span>)</span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a>    <span class="fu">is.CI_within</span>(out<span class="sc">$</span>conf.int, <span class="at">interval=</span>equiv)  <span class="co"># returns TRUE if CI is within equiv interval</span></span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="co"># an equivalent power analysis for &quot;equivalence tests&quot; via CI evaluations</span></span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a><span class="fu">l_equiv.t_CI</span>(<span class="dv">50</span>, <span class="at">delta=</span><span class="dv">1</span>, <span class="at">equiv=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.5</span>, <span class="fl">2.5</span>), </span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>          <span class="at">sds=</span><span class="fu">c</span>(<span class="fl">2.5</span>, <span class="fl">2.5</span>)) <span class="sc">|&gt;</span> <span class="fu">Spower</span>()</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -774,20 +759,20 @@ approach described above, but uses highest density interval + ROPE in
 Bayesian modeling instead. Below is one such example that constructs a
 simple linear regression model with a binary <span class="math inline">\(X\)</span> term that is analysed
 with <code>rstanarm::stan_glm()</code>.</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1"></a><span class="kw">library</span>(bayestestR)</span>
-<span id="cb32-2"><a href="#cb32-2"></a><span class="kw">library</span>(rstanarm)</span>
-<span id="cb32-3"><a href="#cb32-3"></a></span>
-<span id="cb32-4"><a href="#cb32-4"></a>rope.lm &lt;-<span class="st"> </span><span class="cf">function</span>(n, beta0, beta1, range, <span class="dt">sigma=</span><span class="dv">1</span>, ...){</span>
-<span id="cb32-5"><a href="#cb32-5"></a>    <span class="co"># generate data</span></span>
-<span id="cb32-6"><a href="#cb32-6"></a>    x &lt;-<span class="st"> </span><span class="kw">matrix</span>(<span class="kw">rep</span>(<span class="dv">0</span><span class="op">:</span><span class="dv">1</span>, <span class="dt">each=</span>n))</span>
-<span id="cb32-7"><a href="#cb32-7"></a>    y &lt;-<span class="st"> </span>beta0 <span class="op">+</span><span class="st"> </span>beta1 <span class="op">*</span><span class="st"> </span>x <span class="op">+</span><span class="st"> </span><span class="kw">rnorm</span>(<span class="kw">nrow</span>(x), <span class="dt">sd=</span>sigma)</span>
-<span id="cb32-8"><a href="#cb32-8"></a>    dat &lt;-<span class="st"> </span><span class="kw">data.frame</span>(y, x)</span>
-<span id="cb32-9"><a href="#cb32-9"></a>    </span>
-<span id="cb32-10"><a href="#cb32-10"></a>    <span class="co"># run model, but tell stan_glm() to use its indoor voice</span></span>
-<span id="cb32-11"><a href="#cb32-11"></a>    model &lt;-<span class="st"> </span><span class="kw">quiet</span>(rstanarm<span class="op">::</span><span class="kw">stan_glm</span>(y <span class="op">~</span><span class="st"> </span>x, <span class="dt">data =</span> dat))</span>
-<span id="cb32-12"><a href="#cb32-12"></a>    rope &lt;-<span class="st"> </span>bayestestR<span class="op">::</span><span class="kw">rope</span>(model, <span class="dt">ci=</span><span class="dv">1</span>, <span class="dt">range=</span>range, <span class="dt">parameters=</span><span class="st">&quot;x&quot;</span>)</span>
-<span id="cb32-13"><a href="#cb32-13"></a>    <span class="kw">as.numeric</span>(rope)</span>
-<span id="cb32-14"><a href="#cb32-14"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a><span class="fu">library</span>(bayestestR)</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a><span class="fu">library</span>(rstanarm)</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a>rope.lm <span class="ot">&lt;-</span> <span class="cf">function</span>(n, beta0, beta1, range, <span class="at">sigma=</span><span class="dv">1</span>, ...){</span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a>    <span class="co"># generate data</span></span>
+<span id="cb32-6"><a href="#cb32-6" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">each=</span>n))</span>
+<span id="cb32-7"><a href="#cb32-7" tabindex="-1"></a>    y <span class="ot">&lt;-</span> beta0 <span class="sc">+</span> beta1 <span class="sc">*</span> x <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(x), <span class="at">sd=</span>sigma)</span>
+<span id="cb32-8"><a href="#cb32-8" tabindex="-1"></a>    dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(y, x)</span>
+<span id="cb32-9"><a href="#cb32-9" tabindex="-1"></a>    </span>
+<span id="cb32-10"><a href="#cb32-10" tabindex="-1"></a>    <span class="co"># run model, but tell stan_glm() to use its indoor voice</span></span>
+<span id="cb32-11"><a href="#cb32-11" tabindex="-1"></a>    model <span class="ot">&lt;-</span> <span class="fu">quiet</span>(rstanarm<span class="sc">::</span><span class="fu">stan_glm</span>(y <span class="sc">~</span> x, <span class="at">data =</span> dat))</span>
+<span id="cb32-12"><a href="#cb32-12" tabindex="-1"></a>    rope <span class="ot">&lt;-</span> bayestestR<span class="sc">::</span><span class="fu">rope</span>(model, <span class="at">ci=</span><span class="dv">1</span>, <span class="at">range=</span>range, <span class="at">parameters=</span><span class="st">&quot;x&quot;</span>)</span>
+<span id="cb32-13"><a href="#cb32-13" tabindex="-1"></a>    <span class="fu">as.numeric</span>(rope)</span>
+<span id="cb32-14"><a href="#cb32-14" tabindex="-1"></a>}</span></code></pre></div>
 <p>In the above example, the proportion of the sampled posterior
 distribution that falls within the ROPE is returned, which works well
 with the <code>sig.level</code> argument coupled with <code>sig.direction = &#39;above&#39;)</code> in
@@ -803,8 +788,8 @@ distribution for the <span class="math inline">\(\beta_1=1\)</span> falls within
 <span class="math inline">\(1 \pm .2\rightarrow [.8,1.2]\)</span>. Due to the slower execution speeds of
 the simulations the power evaluations are computed using <code>parallel=TRUE</code>
 to utilize all available cores.</p>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1"></a><span class="kw">rope.lm</span>(<span class="dt">n=</span><span class="dv">50</span>, <span class="dt">beta0=</span><span class="dv">2</span>, <span class="dt">beta1=</span><span class="dv">1</span>, <span class="dt">sigma=</span><span class="dv">1</span><span class="op">/</span><span class="dv">2</span>, <span class="dt">range=</span><span class="kw">c</span>(.<span class="dv">8</span>, <span class="fl">1.2</span>)) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span></span>
-<span id="cb33-2"><a href="#cb33-2"></a><span class="st">    </span><span class="kw">Spower</span>(<span class="dt">sig.level=</span>.<span class="dv">95</span>, <span class="dt">sig.direction=</span><span class="st">&#39;above&#39;</span>, <span class="dt">parallel=</span><span class="ot">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="fu">rope.lm</span>(<span class="at">n=</span><span class="dv">50</span>, <span class="at">beta0=</span><span class="dv">2</span>, <span class="at">beta1=</span><span class="dv">1</span>, <span class="at">sigma=</span><span class="dv">1</span><span class="sc">/</span><span class="dv">2</span>, <span class="at">range=</span><span class="fu">c</span>(.<span class="dv">8</span>, <span class="fl">1.2</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>    <span class="fu">Spower</span>(<span class="at">sig.level=</span>.<span class="dv">95</span>, <span class="at">sig.direction=</span><span class="st">&#39;above&#39;</span>, <span class="at">parallel=</span><span class="cn">TRUE</span>)</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -817,12 +802,12 @@ to utilize all available cores.</p>
 ## 
 ## Estimate of power: 0.144
 ## 95% Confidence Interval: [0.137, 0.151]
-## Execution time (H:M:S): 00:12:11</code></pre>
+## Execution time (H:M:S): 00:16:57</code></pre>
 <p>Finally, to demonstrate why this might be useful, the following
 estimates the required sample size to achieve 80% power when using a 95%
 HDI-ROPE criteria.</p>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1"></a><span class="kw">rope.lm</span>(<span class="dt">n=</span><span class="kw">interval</span>(<span class="dv">50</span>, <span class="dv">200</span>), <span class="dt">beta0=</span><span class="dv">2</span>, <span class="dt">beta1=</span><span class="dv">1</span>, <span class="dt">sigma=</span><span class="dv">1</span><span class="op">/</span><span class="dv">2</span>, <span class="dt">range=</span><span class="kw">c</span>(.<span class="dv">8</span>, <span class="fl">1.2</span>)) <span class="op">|</span><span class="er">&gt;</span><span class="st"> </span></span>
-<span id="cb35-2"><a href="#cb35-2"></a><span class="st">    </span><span class="kw">Spower</span>(<span class="dt">power=</span>.<span class="dv">80</span>, <span class="dt">sig.level=</span>.<span class="dv">95</span>, <span class="dt">sig.direction=</span><span class="st">&#39;above&#39;</span>, <span class="dt">parallel=</span><span class="ot">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="fu">rope.lm</span>(<span class="at">n=</span><span class="fu">interval</span>(<span class="dv">50</span>, <span class="dv">200</span>), <span class="at">beta0=</span><span class="dv">2</span>, <span class="at">beta1=</span><span class="dv">1</span>, <span class="at">sigma=</span><span class="dv">1</span><span class="sc">/</span><span class="dv">2</span>, <span class="at">range=</span><span class="fu">c</span>(.<span class="dv">8</span>, <span class="fl">1.2</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>    <span class="fu">Spower</span>(<span class="at">power=</span>.<span class="dv">80</span>, <span class="at">sig.level=</span>.<span class="dv">95</span>, <span class="at">sig.direction=</span><span class="st">&#39;above&#39;</span>, <span class="at">parallel=</span><span class="cn">TRUE</span>)</span></code></pre></div>
 <pre><code>## 
 ## ── Spower Results ──────────────────────────────────────────────────────────────
 ## 
@@ -835,7 +820,7 @@ HDI-ROPE criteria.</p>
 ## 
 ## Estimate of n: 108.3
 ## 95% Confidence Interval: [107.6, 109.0]
-## Execution time (H:M:S): 01:28:20</code></pre>
+## Execution time (H:M:S): 00:39:50</code></pre>
 </div>
 </div>
 

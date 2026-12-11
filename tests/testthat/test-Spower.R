@@ -31,6 +31,7 @@ test_that('Spower', {
 				   maxiter = 40, verbose=FALSE)
 	expect_class(out2, 'Spower')
 	expect_equal(out2$n, 31.76245, tolerance=.01)
+	expect_error(update(out2, sig.level=.10), 'only supports')
 
 	set.seed(42)
 	out <- Spower(p_t.test(n = 50, d = .5), beta_alpha = 2,
@@ -42,6 +43,19 @@ test_that('Spower', {
 	out2 <- update(out, beta_alpha=4)
 	expect_equal(out2$power, 0.720999, tolerance=.01)
 	expect_equal(out2$sig.level, 0.06975025, tolerance=.01)
+	CI <- attr(out2, 'extra_info')$power.CI
+	expect_equal(unname(CI[1, ]), out2$power + qnorm(c(.025, .975)) *
+				 	sqrt(out2$power * (1 - out2$power) / out2$REPLICATIONS))
+
+	# update() argument checks and switching off the compromise analysis
+	expect_error(update(out), 'Must specify')
+	expect_error(update(out, sig.level=.10, beta_alpha=2), 'not both')
+	out3 <- update(out, sig.level=.05)
+	expect_null(attr(out3, 'Spower_extra')$beta_alpha)
+	expect_false('beta_alpha' %in% names(attr(out3, 'Spower_extra')$conditions))
+	expect_equal(attr(out3, 'Spower_extra')$conditions$sig.level, .05)
+	expect_equal(out3$sig.level, .05)
+	expect_equal(out3$power, mean(SimResults(out)$V1 < .05))
 
 	set.seed(90210)
 	out <- p_t.test(n = 50, d = .5) |>
@@ -96,6 +110,11 @@ test_that('multi', {
 	expect_equal(sim$power.welch, .31)
 	new_sim <- update(sim, sig.level=.01)
 	expect_equal(new_sim$power.welch, .1)
+	# CI level governed by predCI, not sig.level
+	CI <- attr(new_sim, 'extra_info')$power.CI
+	expect_equal(colnames(CI), c('CI_2.5', 'CI_97.5'))
+	expect_equal(unname(CI['power.welch', ]),
+				 .1 + qnorm(c(.025, .975)) * sqrt(.1 * .9 / 100))
 	new_sim2 <- update(sim, beta_alpha=4)
 	expect_equal(new_sim2$power, .494, tolerance=1e-2)
 
@@ -149,6 +168,29 @@ test_that('rerun', {
 	expect_equal(attr(out2, 'extra_info')$SEED_history, c(1500916448, 1842577306))
 
 
+})
+
+test_that('p_t.test paired r_pre_post and dz', {
+
+	# default draws unchanged by the new inputs
+	set.seed(1); p0 <- p_t.test(n=20, d=.5, type='paired')
+	set.seed(1); p1 <- p_t.test(n=20, d=.5, type='paired', r_pre_post=0)
+	expect_equal(p0, p1)
+
+	set.seed(1)
+	dat <- gen_t.test(n=5000, d=.5, type='paired', r_pre_post=.6)
+	expect_equal(cor(dat[[1]], dat[[2]]), .6, tolerance=.05)
+	expect_equal(sapply(dat, sd), c(1, 1), tolerance=.05)
+
+	# dz with correlated, unequal SD time points; pwr gives 0.808
+	set.seed(1)
+	out <- p_t.test(n=34, dz=.5, r_pre_post=.7, sds=c(1, 2), type='paired') |>
+		Spower(replications=2000, verbose=FALSE)
+	expect_equal(out$power, .808, tolerance=.03)
+
+	expect_error(p_t.test(n=34, dz=.5), 'paired')
+	expect_error(p_t.test(n=34, d=.5, r_pre_post=.3), 'paired')
+	expect_error(p_t.test(n=34, d=.5, dz=.5, type='paired'), 'only one')
 })
 
 test_that('scope', {
@@ -254,9 +296,51 @@ test_that('scope', {
 		Spower(replications=10, verbose=FALSE) -> out2
 	expect_equal(out2$power, .2)
 
+	# two-sample Fisher exact test
+	set.seed(1)
+	p <- p_prop.test(50, prop=c(.5, .65), exact=TRUE)
+	expect_true(is.numeric(p) && is.null(names(p)))
+	res <- p_prop.test(50, prop=c(.5, .65), exact=TRUE, return_analysis=TRUE)
+	expect_true(inherits(res, 'htest') && grepl('Fisher', res$method))
+
 	# unnamed inputs
 	p_t.test(100, .5) |> Spower(replications=10, verbose=FALSE) -> out
 	expect_is(out, 'Spower')
+})
+
+test_that('p_glm families', {
+
+	set.seed(1)
+	X <- data.frame(G = factor(rep(c('control', 'treatment'), each=500)),
+					C = sample(50:100, 1000, replace=TRUE))
+
+	# Gamma: shape = 1/dispersion
+	dat <- gen_glm(y ~ G + C, X=X, betas=c(1, .5, .01),
+				   family=Gamma(link='log'), dispersion=.5)
+	mod <- glm(y ~ G + C, data=dat, family=Gamma(link='log'))
+	expect_equal(unname(coef(mod)), c(1, .5, .01), tolerance=.2)
+	expect_equal(summary(mod)$dispersion, .5, tolerance=.1)
+	p <- p_glm(y ~ G + C, test="Gtreatment = 0", X=X, betas=c(1, .5, .01),
+			   family=Gamma(link='log'), dispersion=.5)
+	expect_true(p < .05)
+	expect_error(p_glm(y ~ G + C, test="Gtreatment = 0", X=X, betas=c(1, .5, .01),
+					   family=Gamma()), 'dispersion')
+
+	# negative binomial, analysed with glm.nb (theta estimated)
+	mod <- p_glm(y ~ G + C, test="Gtreatment = 0", X=X, betas=c(-2, .5, .02),
+				 family=MASS::negative.binomial(2), return_analysis=TRUE)
+	expect_true(inherits(mod, 'negbin'))
+	expect_equal(mod$theta, 2, tolerance=.2)
+	expect_equal(unname(coef(mod)), c(-2, .5, .02), tolerance=.2)
+
+	# unsupported families, unless a sample() element is supplied
+	expect_error(p_glm(y ~ G + C, test="Gtreatment = 0", X=X, betas=c(1, .5, .01),
+					   family=inverse.gaussian()), 'not yet supported')
+	fam <- quasipoisson()
+	fam$sample <- function(mus) rpois(length(mus), lambda=mus)
+	p <- p_glm(y ~ G + C, test="Gtreatment = 0", X=X, betas=c(-2, .5, .01),
+			   family=fam)
+	expect_true(p >= 0 && p <= 1)
 })
 
 test_that('call_inputs', {
@@ -300,4 +384,64 @@ test_that('call_inputs', {
 	expect_all_true(colnames(out) ==
 						c("formula","test","sigma","n","n2_n1","sdx1","sdx2","dbeta",
 						  "sig.level","power","REPLICATIONS","SIM_TIME","SEED","COMPLETED"))
+})
+
+test_that('CI helpers', {
+	expect_false(is.outside_CI(.3, c(.2, .4)))
+	expect_true(is.outside_CI(.5, c(.2, .4)))
+	expect_error(is.outside_CI(.5, c(.2, .4, .6)))
+	expect_true(is.CI_within(c(.2, .4), c(.1, Inf)))
+	expect_error(is.CI_within(c(.2, .4), .1))
+})
+
+test_that('p_mediation methods', {
+
+	set.seed(1)
+	for(m in c('wald', 'MC', 'boot')){
+		p <- p_mediation(50, a=.3, b=.3, cprime=.2, method=m, R=200)
+		expect_true(p >= 0 && p <= 1)
+	}
+	expect_equal(Spower:::p_percentile(c(-1, 1:9)), .2)
+	expect_equal(Spower:::p_percentile(1:10), 0)
+	expect_error(p_mediation(50, a=.3, b=.3, cprime=.2, method='sobel'))
+
+	# MC more powerful than Wald for small a*b
+	set.seed(1)
+	pw <- sapply(c('wald', 'MC'), \(m)
+		 Spower(p_mediation(n=100, a=.25, b=.25, cprime=.2, method=m, R=500),
+		 	   replications=200, verbose=FALSE)$power)
+	expect_true(all(pw[-1] > pw[1]))
+})
+
+test_that('keep sig.direction', {
+
+	set.seed(42)
+	p_list <- function(n) list(p=p_t.test(n=n, d=.5), extra=1:3)
+	out <- Spower(p_list(n=50), select='p', replications=50, verbose=FALSE)
+	out2 <- Spower(p_list(n=50), select='p', replications=50, verbose=FALSE,
+				   lastSpower=out)
+	expect_equal(out2$REPLICATIONS, 100)
+	up <- update(out, sig.level=.01)
+	expect_true(up$power <= out$power)
+
+	p_two <- function(n) c(a=p_t.test(n=n, d=.5), b=p_t.test(n=n, d=0))
+	out <- Spower(p_two(n=50), select='b', replications=100, verbose=FALSE)
+	up <- update(out, sig.level=.5)
+	expect_true(up$power > .3)
+
+	p_up <- function(n) 1 - p_t.test(n=n, d=.5)
+	out <- Spower(p_up(n=50), sig.level=.95, sig.direction='above',
+				  replications=100, verbose=FALSE)
+	ref <- Spower(p_t.test(n=50, d=.5), replications=100, verbose=FALSE)
+	up <- update(out, sig.level=.99)
+	expect_true(up$power < out$power)
+	out2 <- Spower(p_up(n=50), sig.level=.95, sig.direction='above',
+				   replications=100, verbose=FALSE, lastSpower=out)
+	expect_true(abs(out2$power - out$power) < .2)
+
+	expect_error(Spower(p_up(n=50), beta_alpha=4, sig.direction='above',
+						replications=10, verbose=FALSE))
+	p_l <- function(n) p_t.test(n=n, d=.5) < .05
+	expect_error(Spower(p_l(n=50), beta_alpha=4, replications=10, verbose=FALSE))
+
 })

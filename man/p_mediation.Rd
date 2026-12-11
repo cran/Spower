@@ -15,6 +15,7 @@ p_mediation(
   sd.X = 1,
   sd.Y = 1,
   sd.M = 1,
+  R = 1000,
   gen_fun = gen_mediation,
   return_analysis = FALSE,
   ...
@@ -45,8 +46,16 @@ value represents the size per group}
 \item{dichotomous.X}{logical; should the X variable be generated as though it
 were dichotomous? If TRUE then \code{n} represents the sample size per group}
 
-\item{method}{type of inferential method to use. Default uses the Wald
-(a.k.a., Sobel) test}
+\item{method}{type of inferential method to use for the indirect
+effect \code{a*b}. Default \code{'wald'} uses the Wald
+(a.k.a., Sobel) test. Alternatively, \code{'boot'} uses a nonparametric
+percentile bootstrap of the two regressions, while \code{'MC'} uses the
+Monte Carlo method, drawing \code{a} and \code{b} from their asymptotic
+sampling distribution. For both, the returned p-value is
+\code{2 * min(P(ab <= 0), P(ab >= 0))} over the \code{R} draws, so
+\code{p < sig.level} when the percentile \code{1 - sig.level}
+confidence interval excludes 0. These methods are more powerful than the
+Wald test, but \code{'boot'} in particular is much slower}
 
 \item{sd.X}{standard deviation for X}
 
@@ -54,9 +63,12 @@ were dichotomous? If TRUE then \code{n} represents the sample size per group}
 
 \item{sd.M}{standard deviation for M}
 
-\item{gen_fun}{function used to generate the required two-sample data.
+\item{R}{number of bootstrap or Monte Carlo draws when
+\code{method = 'boot'} or \code{'MC'}. Ignored when \code{method = 'wald'}}
+
+\item{gen_fun}{function used to generate the required data.
 Object returned must be a \code{data.frame} with the columns
-\code{"DV"} and \code{"group"}. Default uses \code{\link{gen_mediation}}
+\code{"X"}, \code{"M"}, and \code{"Y"}. Default uses \code{\link{gen_mediation}}
 to generate conditionally Gaussian distributed samples.
 User defined version of this function must include the argument \code{...}}
 
@@ -80,6 +92,10 @@ X may be continuous or dichotomous.
 # joint test H0: a*b = 0
 p_mediation(50, a=sqrt(.35), b=sqrt(.35), cprime=.39)
 p_mediation(50, a=sqrt(.35), b=sqrt(.35), cprime=.39, dichotomous.X=TRUE)
+
+# Monte Carlo and bootstrap tests of a*b
+p_mediation(50, a=sqrt(.35), b=sqrt(.35), cprime=.39, method='MC')
+p_mediation(50, a=sqrt(.35), b=sqrt(.35), cprime=.39, method='boot')
 
 # return analysis model
 p_mediation(50, a=sqrt(.35), b=sqrt(.35), cprime=.39, return_analysis=TRUE)
@@ -109,11 +125,11 @@ lm(Y ~ X, data=dat) |> coef()       # c = cprime + a*b
 
   # power to detect mediation
   p_mediation(n=50, a=sqrt(.35), b=sqrt(.35), cprime=.39) |>
-    Spower(parallel=TRUE, replications=1000)
+    Spower(parallel=TRUE, ncores=2, replications=1000)
 
   # sample size estimate for .95 power
   p_mediation(n=interval(50,200), a=sqrt(.35), b=sqrt(.35), cprime=.39) |>
-    Spower(power=.95, parallel=TRUE)
+    Spower(power=.95, parallel=TRUE, ncores=2)
 
 }
 

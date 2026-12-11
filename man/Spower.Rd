@@ -52,6 +52,7 @@ SpowerBatch(
   fully.crossed = TRUE,
   parallel = FALSE,
   cl = NULL,
+  packages = NULL,
   ncores = parallelly::availableCores(omit = 1L),
   predCI = 0.95,
   predCI.tol = 0.01,
@@ -79,6 +80,7 @@ SpowerCurve(
   plotly = TRUE,
   parallel = FALSE,
   cl = NULL,
+  packages = NULL,
   ncores = parallelly::availableCores(omit = 1L),
   predCI = 0.95,
   predCI.tol = 0.01,
@@ -103,7 +105,7 @@ prospective/post-hoc power.
 This corresponds to the \code{alpha} value used to flag samples
 as 'significant' when evaluating the null hypothesis
 (via p-values; \eqn{P(D|H_0)}),
-where any returned p-value less that \code{sig.level} indicates
+where any returned p-value less than \code{sig.level} indicates
 significance. However, if \code{sig.direction = 'above'} then only values
 above \code{sig.level} are flagged as significant, which is useful
 in Bayesian posterior probability contexts that focus on the alternative
@@ -239,7 +241,7 @@ Note that if the object was not stored use \code{\link{getLastSpower}}
 to obtain the last estimated power object}
 
 \item{select}{a character vector indicating which elements to
-extract from the provided stimulation experiment function. By default,
+extract from the provided simulation experiment function. By default,
 all elements from the provided function will be used, however if the
 provided function contains information not relevant to the power
 computations (e.g., parameter estimates, standard errors, etc) then these
@@ -251,7 +253,7 @@ stored results (applicable only with prospective/post-hoc power)}
 \code{\link[SimDesign]{runSimulation}} or \code{\link[SimDesign]{SimSolve}}}
 
 \item{x}{object of class \code{'Spower'}. If \code{\link{SpowerBatch}} were used
-the this will be a \code{list}}
+then this will be a \code{list}}
 
 \item{fully.crossed}{logical; should the supplied conditions to
 \code{SpowerBatch} be fully crossed? Passed to the same
@@ -395,8 +397,10 @@ out <- getLastSpower()
 out   # as though it were stored from Spower()
 
 # Same as above, but executed with multiple cores (not run)
+\dontrun{
 p_t.test(n = 50, d = .5) |>
    Spower(replications=30000, parallel=TRUE, ncores=2)
+}
 
 # Solve N to get .80 power (a priori power analysis)
 p_t.test(n = interval(2,500), d = .5) |> Spower(power=.8) -> out
@@ -423,8 +427,10 @@ ceiling(pwr$n) * 2
 # time they are willing to wait (e.g., 5 minutes) then wait.time can be used.
 # Below estimates root after searching for 1 minute, and run in parallel
 # with 2 cores (not run)
+\dontrun{
 p_t.test(n = interval(2,500), d = .5) |>
   Spower(power=.8, wait.time='1', parallel=TRUE, ncores=2)
+}
 
 # Similar to above for precision improvements, however letting
 #  the root solver continue searching from an early search history.
@@ -644,7 +650,7 @@ Ice_T <- function(...){
    ret
 }
 
-# rapper returns p-value and effect size of interest
+# wrapper returns p-value and effect size of interest
 Ice_T(n=90, d=.5)
 
 # run batch mode to get 4 mean difference combinations, selecting out only
@@ -697,10 +703,10 @@ library(ggplot2)
 gg + geom_text(aes(label=power), size=5, colour='red', nudge_y=.05) +
   ylab(expression(1-beta)) + theme_grey()
 
-# Increase precision by using 10000 replications. Parallel computations
-#   generally recommended in this case to save time
+# Increase precision by using 5000 replications (default is 2500). Parallel
+#   computations generally recommended in this case to save time
 p_t.test(d=0.2) |> SpowerCurve(n=c(30, 90, 270, 550),
-                               replications=10000, parallel=TRUE)
+                               replications=5000, parallel=TRUE, ncores=2)
 
 # estimate sample sizes given varying power
 p_t.test(n=NA, d=0.2) |>
@@ -716,6 +722,12 @@ p_t.test(n=50) |> SpowerCurve(d=seq(.1, 1, by=.2))
 # estimate d varying power
 p_t.test(n=50, d=NA) |>
   SpowerCurve(power=c(.2, .4, .6, .8), interval=c(.01, 1))
+
+# estimate n at constant power while varying three inputs:
+#   d (x-axis), alternative (colour), and allocation ratio n2_n1 (facets)
+p_t.test(n=NA) |>
+  SpowerCurve(d=c(.3, .5, .8), alternative=c('two.sided', 'greater'),
+              n2_n1=c(1, 2), power=.80, interval=c(10, 500))
 
 
 #####

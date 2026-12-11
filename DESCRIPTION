@@ -1,6 +1,6 @@
 Package: Spower
 Title: Power Analyses using Monte Carlo Simulations
-Version: 0.7.1
+Version: 0.8
 Authors@R: 
    person("Phil", family="Chalmers", email =
                      "rphilip.chalmers@gmail.com", role = c("aut", "cre"), 
@@ -26,7 +26,7 @@ Depends: SimDesign (>= 2.22.3), R (>= 4.1.0), stats
 Imports: cocor, car, polycor, parallelly, mirai, methods, cli, ggplot2,
         plotly, lavaan, EnvStats
 Suggests: knitr, rmarkdown, bookdown, extraDistr, copula, effectsize,
-        pwr
+        MASS, pwr
 VignetteBuilder: knitr
 ByteCompile: yes
 License: GPL (>= 3)
@@ -36,9 +36,9 @@ Maintainer: Phil Chalmers <rphilip.chalmers@gmail.com>
 URL: https://philchalmers.github.io/Spower/,
         https://github.com/philchalmers/Spower
 BugReports: https://github.com/philchalmers/Spower/issues?state=open
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 NeedsCompilation: no
-Packaged: 2026-10-20 14:40:25 UTC; phil
+Packaged: 2026-12-11 03:28:30 UTC; phil
 Author: Phil Chalmers [aut, cre] (ORCID:
     <https://orcid.org/0000-0001-5332-2810>)
-Date/Publication: 2026-10-21 18:50:09 UTC
+Date/Publication: 2026-12-11 03:50:02 UTC
